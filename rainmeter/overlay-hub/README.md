@@ -27,9 +27,14 @@ It finds every overlay in your Skins folder by itself, and opens whenever Rainme
 - If you change what's on, click **Save changes** to keep it. Otherwise it only lasts until Rainmeter next starts or you pick a profile.
 - Click the star to load a profile at startup. Click the cross twice to delete one.
 
+**Keyboard shortcut**
+
+- Press **Ctrl + Alt + Shift + H** to bring the hub to the front, even over a game. Press it again to hide it.
+- To change it, edit `Shortcut` in `OverlayHub.ini`, then refresh the hub. Leave it empty for no shortcut.
+
 **Moving it**
 
-- Click the arrow to fold it away, and drag it anywhere. It sits behind your other windows.
+- Click the arrow to fold it away, and drag it anywhere. It sits behind your other windows unless you open it with the shortcut.
 - Scroll if the list is too long to fit.
 
 ## With Minecraft Overlays
@@ -45,6 +50,7 @@ Right-click it and choose **Edit skin**. The colours, font and background (`Soli
 - `OverlayHub.ini`: the layout
 - `Hub.lua`: the ticks, profiles and saving
 - `scan.ps1`: a short PowerShell script that lists your overlays when the hub loads. It only reads, and never goes online.
+- `hubkey.exe`: a small helper that listens for the shortcut, because Rainmeter can't. It only asks Windows for that one shortcut, so it can't see anything else you type, and it never goes online. The full source is in `hubkey.cs`. It isn't signed, so Windows or your antivirus may warn you.
 - `profiles.txt`: your profiles, created the first time it runs
 
 ## Licence

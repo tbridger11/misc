@@ -8,6 +8,20 @@ Reads a Minecraft (Bedrock) inventory or chest screenshot and works out what's i
 
 It compares each slot with pictures from your own copy of the game, plus any slots you've labelled, and picks the closest match. Your screenshots stay on your computer.
 
+## Why use it?
+
+Minecraft farm tutorials on YouTube often show everything you need laid out in a chest. Normally you'd keep pausing the video to copy it all down, then try to remember what you've already got.
+
+With Chest Reader:
+
+1. Pause the video when it shows the chest, and snip it.
+2. Click the green arrow on the Farm List overlay. Every item and amount becomes a list.
+3. Tick things off or count them up as you collect them, without leaving the game.
+
+You can keep a separate list for each farm, up to 8. It works on chests in your own game too.
+
+**For videos:** play it full screen in 1080p on a 1080p monitor, with the quality set as high as it goes. Smaller or stretched videos don't work yet, and neither do videos that use a texture pack. Check the list against the video before you start collecting, especially anything with a **?**.
+
 ## Set it up
 
 You need Windows, Minecraft Bedrock Edition and [Python 3.13](https://www.python.org/downloads/). Download this folder, open a terminal in it and run these one at a time:

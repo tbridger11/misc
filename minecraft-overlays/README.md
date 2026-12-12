@@ -38,11 +38,15 @@ In game, press Esc or open chat to free your mouse, then click the overlays.
 - Needs the Spotify desktop app.
 - Click the top to open C418's *Minecraft - Volume Alpha*. To open something else, change `Album` in `Music/MinecraftMusic.ini`.
 - It shows the artist and song playing in Spotify, checked every 3 seconds.
-- The buttons go back, play or pause, and skip. They press your keyboard's media keys, so they control whatever app Windows is currently using for media.
+- The buttons go back, play or pause, and skip. The middle one shows pause while Spotify is playing. They press your keyboard's media keys, so they control whatever app Windows is currently using for media.
 
 ## Only show them with Minecraft
 
 This is optional and off to begin with. Open Rainmeter's **Manage** window, choose **Minecraft Overlays > Watcher > MinecraftWatcher.ini** and click **Load**. The overlays then show when Minecraft opens and hide when it closes. Running timers keep counting while hidden.
+
+It also fades the overlays out while Discord's in-game overlay is showing something, such as a message, then fades them back in. If Discord stays on screen, they come back after 15 seconds. Set `HideForDiscord` to 0 in that file to turn this off.
+
+To switch overlays on and off without menus, try [Overlay Hub](../overlay-hub).
 
 It looks for Bedrock Edition. For Java Edition, change `Game` to `javaw.exe` in that file, then refresh it. Other Java apps can set that off too.
 
@@ -54,7 +58,7 @@ Right-click an overlay and choose **Edit skin**. The colours and the background 
 
 - `Minecraft-Overlays.rmskin`: the installer
 - `Minecraft Overlays/`: the source, as Rainmeter `.ini` files and Lua scripts
-- `Minecraft Overlays/Music/*.exe`: two small helpers, because Rainmeter can't press media keys or read Spotify by itself. `mediakey.exe` presses a media key and `nowplaying.exe` asks Windows for the current Spotify song. Neither goes online. Their full source is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you.
+- `.exe` files: three small helpers for things Rainmeter can't do by itself. `mediakey.exe` presses a media key, `nowplaying.exe` asks Windows for the current Spotify song, and `discordwatch.exe` checks whether Discord's overlay window is visible. It can't see your messages. None of them go online. Their full source is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you.
 - `Minecraft Overlays/@Resources/Fonts/`: the original pixel fonts made for this project
 
 ## Licence

@@ -1,4 +1,4 @@
-// Source for nowplaying.exe. Asks Windows what Spotify is playing and prints two lines: artist, then song.
+// Source for nowplaying.exe. Asks Windows what Spotify is playing and prints three lines: artist, song, then playing or paused.
 // Prints nothing if Spotify has no song loaded. Other apps are ignored.
 using System;
 using System.IO;
@@ -26,8 +26,9 @@ static class NowPlaying
                 if (session.SourceAppUserModelId.IndexOf("spotify", StringComparison.OrdinalIgnoreCase) < 0) continue;
                 var song = Wait(session.TryGetMediaPropertiesAsync());
                 if (string.IsNullOrEmpty(song.Title)) continue;
+                bool playing = session.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
                 using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
-                    output.Write(song.Artist + "\n" + song.Title);
+                    output.Write(song.Artist + "\n" + song.Title + "\n" + (playing ? "playing" : "paused"));
                 return;
             }
         }

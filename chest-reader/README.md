@@ -1,12 +1,24 @@
 # Chest Reader
 
-An inventory classifier for Minecraft.
+A machine learning inventory classifier for Minecraft.
 
 > **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**
 
 Reads a Minecraft (Bedrock) inventory or chest screenshot, or a written list of materials, and works out what's in it, then sends the list to the [Farm List overlay](https://github.com/tbridger11/misc/tree/main/rainmeter/blocky-overlays).
 
-It compares each slot with pictures from your own copy of the game, plus any slots you've labelled, and picks the closest match. Your screenshots stay on your computer.
+<p align="center"><img src="https://raw.githubusercontent.com/tbridger11/misc/main/rainmeter/blocky-overlays/images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></p>
+
+<p align="center"><sub>The video, the chest, the world and the classifier panel were drawn to show what's happening. It normally runs without a window.</sub></p>
+
+## How it works
+
+1. **Finds the slots.** It looks for the inventory grid in your screenshot and cuts out each slot.
+2. **Reads the numbers.** It reads each stack count, then ignores those pixels so they don't confuse the next step.
+3. **Classifies the item.** A nearest-neighbour classifier compares the slot with every example it has learned and picks the closest match. If two items are nearly tied, it adds a **?** instead of pretending to be sure.
+
+The examples are pictures from your own copy of the game, real chest screenshots from an optional online dataset, and any slots you label yourself. It can learn an item from a single example, with no graphics card needed. In tests on ordinary Java Edition chests it had never seen, it named [99.8% of items correctly](#how-good-is-it) with the dataset added.
+
+Your screenshots stay on your computer.
 
 ## Why use it?
 

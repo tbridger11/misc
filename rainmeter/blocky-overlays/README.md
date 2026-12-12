@@ -4,9 +4,9 @@
 
 A timer and stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
 
-<p align="center"><img src="images/demo.gif" alt="Copying a list of materials and clicking the green arrow fills in the farm list. A timer starts, a hopper opens to show its ingredients, and items are counted and ticked off" width="720"></p>
+<p align="center"><img src="images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></p>
 
-<p align="center"><sub>The overlays are real. The world behind them was drawn for this page and isn't from Minecraft.</sub></p>
+<p align="center"><sub>The overlays are real. The video, the chest, the world and the classifier panel were drawn to show what's happening. The classifier normally runs without a window.</sub></p>
 
 ## Install
 
@@ -44,7 +44,7 @@ Drag an overlay to move it. Whatever it runs into moves out of its way, and an o
 - Click an item to tick it off. Right-click to delete it, then **undo** appears for 10 seconds.
 - Click **-** to fold the list. It saves itself and holds up to 60 items.
 - Click the arrow next to the name to switch farms or add a new one, up to 8. Right-click a farm twice to delete it.
-- With [Chest Reader](../../chest-reader) set up, a green arrow appears. It fills in the list from a chest screenshot or copied text, and can scan your own chest to fill in what you've got.
+- With [Chest Reader](../../chest-reader) set up, a green arrow appears. Snip a chest, such as one in a YouTube farm tutorial, then click it. A machine learning classifier works out every item and amount and fills in the list. It can also read copied text, and can scan your own chest to fill in what you've got.
 - It also adds a **+** to things you can craft, which shows the total ingredients for however many you still need.
 
 <img src="images/crafting.png" alt="A redstone comparator opened up to show its ingredients, and the farm picker showing two farms" width="480">

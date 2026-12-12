@@ -22,13 +22,13 @@
 | :-- | :-- | :-- | :-- |
 | **[Blocky Overlays](rainmeter/blocky-overlays)** | Timer and stopwatch, farm shopping list and Spotify controls that sit on top of Minecraft | Rainmeter, Lua, C# | ✅ Complete |
 | **[Overlay Hub](rainmeter/overlay-hub)** | Control panel for turning Rainmeter overlays on and off, with profiles | Rainmeter, Lua, PowerShell | ✅ Complete |
-| **[Chest Reader](chest-reader)** | Reads a Minecraft chest screenshot, works out what's in it and fills in the farm list | Python, OpenCV | 🚧 In progress |
+| **[Chest Reader](chest-reader)** | Machine learning classifier that names every item in a Minecraft chest screenshot and fills in the farm list | Python, OpenCV | 🚧 In progress |
 | *Next quest* | Not decided yet | | 🔒 Locked |
 
 ## Featured quest
 
 <p align="center">
-  <a href="rainmeter/blocky-overlays"><img src="rainmeter/blocky-overlays/images/demo.gif" alt="Blocky Overlays filling in a farm list, running a timer and ticking off items" width="720"></a>
+  <a href="rainmeter/blocky-overlays"><img src="rainmeter/blocky-overlays/images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></a>
 </p>
 
 <h3><a href="rainmeter/blocky-overlays">Blocky Overlays</a></h3>
@@ -37,7 +37,7 @@
   <li>Countdown timer with a slider, from 1 minute to 8 hours, and a stopwatch. Show either or both</li>
   <li>Overlays push each other out of the way when you move or resize them</li>
   <li>Farm lists that track what you've gathered, stacks included</li>
-  <li>Can fill in a list from a <a href="chest-reader">chest screenshot</a></li>
+  <li>Snip a chest from a YouTube tutorial and a <a href="chest-reader">machine learning classifier</a> fills in the list</li>
   <li>Spotify controls that show the current song</li>
   <li>Can show and hide itself when Minecraft opens and closes</li>
   <li>An original pixel font</li>

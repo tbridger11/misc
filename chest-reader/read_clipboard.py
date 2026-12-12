@@ -1,4 +1,4 @@
-"""Reads the inventory screenshot you just copied, and sends the list to the Farm List overlay.
+"""Reads the inventory screenshot or written list you just copied, and sends it to the Farm List overlay.
 
 The overlay's upload button runs this. Run it yourself with no options to just print the list.
     --skin <folder>   (the overlay fills this in, then waits for scan.txt to appear there)
@@ -17,8 +17,32 @@ def from_clipboard():
     found = ImageGrab.grabclipboard()
     if isinstance(found, list):  # a file was copied rather than a picture
         found = next((Image.open(f) for f in found if Path(f).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".bmp"}), None)
-    if found is None:
-        raise Problem("no picture")
+    return found
+
+
+def copied_text():
+    import tkinter
+    window = tkinter.Tk()
+    window.withdraw()
+    try:
+        return window.clipboard_get()
+    except tkinter.TclError:  # nothing copied, or not text
+        return ""
+    finally:
+        window.destroy()
+
+
+def read_copied():
+    picture = from_clipboard()
+    if picture is not None:
+        return read(picture)
+    text = copied_text()
+    if not text.strip():
+        raise Problem("copy it first")
+    from classifier import textlist
+    found = textlist.read(text)
+    if not found:
+        raise Problem("no items")
     return found
 
 
@@ -51,7 +75,7 @@ def main():
     ask.add_argument("--skin")
     args = ask.parse_args()
     try:
-        lines = ["ok"] + [f"{count}\t{name}" for name, count in read(from_clipboard()).items()]
+        lines = ["ok"] + [f"{count}\t{name}" for name, count in read_copied().items()]
     except Problem as e:
         lines = [str(e)]
     except Exception as e:

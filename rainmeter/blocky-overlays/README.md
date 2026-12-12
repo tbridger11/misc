@@ -2,7 +2,7 @@
 
 > **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**
 
-A countdown timer, a stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
+A timer and stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
 
 <img src="images/screenshot.png" alt="The timer, stopwatch and farm list overlays" width="288">
 <img src="images/music.png" alt="The music overlay, showing a song name with previous, play and skip buttons" width="288">
@@ -16,27 +16,31 @@ A countdown timer, a stopwatch, a farm shopping list and Spotify controls that s
 
 In game, press Esc or open chat to free your mouse, then click the overlays.
 
+## Move them around
+
+Drag an overlay to move it. Whatever it runs into moves out of its way, and an overlay that gets taller pushes the others down. They won't cover each other, as long as there's room on the screen.
+
 ## How to use
 
-**Timer**
+**Timer and stopwatch**
 
-- Drag the slider to set a time from 1 minute to 8 hours. The steps get bigger as you slide right.
-- Scroll to add or take off 1 minute.
-- Click to start or pause. It flashes and plays a sound when time is up.
-
-**Stopwatch**
-
-- Click to start or pause.
+- Pick a tab: **down** for a countdown, **up** for a stopwatch, or **both** to see the two together. They run separately, and whichever is hidden keeps going.
+- Click one to start or pause it.
+- Drag the slider to set the countdown, from 1 minute to 8 hours. The steps get bigger as you slide right. Scroll to add or take off 1 minute.
+- The countdown flashes and plays a sound when time is up.
 
 **Farm list**
 
 - Click **reset**, type a farm name, then add items like `hopper 4`. Use `glass 2s` for 2 stacks.
-- Scroll over an item to count what you have gathered, or click the count to type it. `+16` and `-16` work too.
+- Scroll over an item's number to count what you have gathered, or click the number to type it. `+16` and `-16` work too.
+- Drag the bottom edge to make the list shorter or taller. If it doesn't all fit, scroll over the names to move through it.
 - Click an item to tick it off. Right-click to delete it, then **undo** appears for 10 seconds.
-- Click **-** to fold the list. It saves itself and holds up to 20 items.
+- Click **-** to fold the list. It saves itself and holds up to 60 items.
 - Click the arrow next to the name to switch farms or add a new one, up to 8. Right-click a farm twice to delete it.
-- It can also fill in the list from a screenshot of a chest. Set up [Chest Reader](../../chest-reader) first, then a green arrow appears.
+- With [Chest Reader](../../chest-reader) set up, a green arrow appears. It fills in the list from a chest screenshot or copied text, and can scan your own chest to fill in what you've got.
+- It also adds a **+** to things you can craft, which shows the total ingredients for however many you still need.
 
+<img src="images/crafting.png" alt="A hopper opened up to show 50 iron ingots and 10 chests, and the choices shown after a scan" width="336">
 <img src="images/farms.png" alt="The farm list with a green upload arrow, and the farm picker showing two farms" width="330">
 
 **Music**

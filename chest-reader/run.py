@@ -3,13 +3,15 @@
 You confirm or correct each item it finds. When you've done them all, it trains on your labels and
 shows how well it does on the screenshots kept back for testing.
 """
-from classifier import gamefiles, model
+from classifier import gamefiles, model, recipes
 from classifier.labeller import PICTURES, Labeller
 
 
 def main():
     if not (gamefiles.ICONS / "digits.png").exists():
         gamefiles.extract()
+    if not recipes.RECIPES.exists():
+        recipes.extract()
     model.SHOTS.mkdir(exist_ok=True)
     labels = model.load_labels()
     shots = sorted(p.name for p in model.SHOTS.iterdir() if p.suffix.lower() in PICTURES)

@@ -366,3 +366,5 @@ def contact_sheet(paths, out, columns=20):
 if __name__ == "__main__":
     extract()
     extract_raw()
+    from classifier import recipes
+    recipes.extract()

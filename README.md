@@ -20,7 +20,7 @@
 
 | Quest | What it is | Built with | Status |
 | :-- | :-- | :-- | :-- |
-| **[Blocky Overlays](rainmeter/blocky-overlays)** | Timer, stopwatch, farm shopping list and Spotify controls that sit on top of Minecraft | Rainmeter, Lua, C# | ✅ Complete |
+| **[Blocky Overlays](rainmeter/blocky-overlays)** | Timer and stopwatch, farm shopping list and Spotify controls that sit on top of Minecraft | Rainmeter, Lua, C# | ✅ Complete |
 | **[Overlay Hub](rainmeter/overlay-hub)** | Control panel for turning Rainmeter overlays on and off, with profiles | Rainmeter, Lua, PowerShell | ✅ Complete |
 | **[Chest Reader](chest-reader)** | Reads a Minecraft chest screenshot, works out what's in it and fills in the farm list | Python, OpenCV | 🚧 In progress |
 | *Next quest* | Not decided yet | | 🔒 Locked |
@@ -36,8 +36,8 @@
       <h3><a href="rainmeter/blocky-overlays">Blocky Overlays</a></h3>
       <p>I wanted to see how long I'd been playing and what I still needed for my iron farm without leaving the game.</p>
       <ul>
-        <li>Countdown timer with a slider, from 1 minute to 8 hours</li>
-        <li>Stopwatch that counts up</li>
+        <li>Countdown timer with a slider, from 1 minute to 8 hours, and a stopwatch. Show either or both</li>
+        <li>Overlays push each other out of the way when you move or resize them</li>
         <li>Farm lists that track what you've gathered, stacks included</li>
         <li>Can fill in a list from a <a href="chest-reader">chest screenshot</a></li>
         <li>Spotify controls that show the current song</li>

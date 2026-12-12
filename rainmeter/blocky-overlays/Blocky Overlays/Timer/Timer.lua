@@ -160,7 +160,7 @@ function Update()
     local idle = state == 'idle'
     local pos = position(total / 60)
     for _, meter in ipairs({ 'MeterKnob', 'MeterMin', 'MeterMax' }) do
-        SKIN:Bang(idle and '!ShowMeter' or '!HideMeter', meter)
+        SKIN:Bang(idle and SKIN:GetVariable('Mode') ~= 'up' and '!ShowMeter' or '!HideMeter', meter)
     end
     SKIN:Bang('!SetOption', 'MeterKnob', 'X', tostring(math.floor(TRACK_X + TRACK_W * pos - KNOB_R + 0.5)))
 

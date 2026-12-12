@@ -4,7 +4,7 @@ An inventory classifier for Minecraft.
 
 > **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**
 
-Reads a Minecraft (Bedrock) inventory or chest screenshot and works out what's in it, then sends the list to the [Farm List overlay](https://github.com/tbridger11/misc/tree/main/rainmeter/blocky-overlays).
+Reads a Minecraft (Bedrock) inventory or chest screenshot, or a written list of materials, and works out what's in it, then sends the list to the [Farm List overlay](https://github.com/tbridger11/misc/tree/main/rainmeter/blocky-overlays).
 
 It compares each slot with pictures from your own copy of the game, plus any slots you've labelled, and picks the closest match. Your screenshots stay on your computer.
 
@@ -16,7 +16,9 @@ With Chest Reader:
 
 1. Pause the video when it shows the chest, and snip it.
 2. Click the green arrow on the Farm List overlay. Every item and amount becomes a list.
-3. Tick things off or count them up as you collect them, without leaving the game.
+3. Tick things off or count them up as you collect them, without leaving the game. Or snip your own chest and it fills in what you've got.
+
+If the materials are written in the video's description, copy that text instead and click the same arrow. Click **+** on an item to see what you need to craft it.
 
 You can keep a separate list for each farm, up to 8. It works on chests in your own game too.
 
@@ -60,7 +62,18 @@ You can close the window part way through. Your labels are saved, and Run carrie
 2. Open the chest or inventory, press **Win + Shift + S** and snip it.
 3. Click the green arrow on the Farm List overlay.
 
-If the farm already has a list, it asks before replacing it. A **?** after a name means it wasn't sure, or another item looks nearly the same.
+You can also copy text, such as `64 hoppers, 2 stacks of glass`. It skips lines it doesn't recognise, so check nothing's missing.
+
+If the farm already has a list, it asks what to do:
+
+| Choice | What it does |
+| :-- | :-- |
+| i have these | Sets how many you've got of each thing on your list |
+| i have more | Adds to how many you've got, such as from a second chest |
+| add to list | Adds these to what you need |
+| replace list | Swaps your list for these |
+
+Change your mind with **undo**, which shows for a few seconds afterwards. A **?** after a name means it wasn't sure, or another item looks nearly the same.
 
 ## How good is it?
 
@@ -78,14 +91,16 @@ Finding the slots and reading the numbers was right every time across 140 screen
 - Use full-size screenshots, not shrunk or zoomed ones.
 - Use Minecraft's normal textures and the Classic UI.
 - Keep the mouse off the items, as the name box covers them.
-- In a chest, your own inventory is counted too. Snip just the chest if you don't want that.
+- In a chest, your own inventory is counted too. Snip just the chest if you don't want that, especially for a list of what you need.
 
 ## What's in here
 
 | File | What it does |
 | :-- | :-- |
 | `run.py` | Opens the window to paste, label, train and test |
-| `read_clipboard.py` | Reads the copied screenshot for the overlay |
+| `read_clipboard.py` | Reads the copied screenshot or text for the overlay |
+| `classifier/textlist.py` | Reads written lists |
+| `classifier/recipes.py` | Gets the crafting recipes from your Minecraft install |
 | `classifier/gamefiles.py` | Gets the item pictures from your Minecraft install |
 | `classifier/vision.py` | Finds the slots and reads the numbers |
 | `classifier/datasets.py` | Downloads part of an online dataset of Java chest screenshots and picks examples from it |
@@ -98,7 +113,7 @@ Finding the slots and reading the numbers was right every time across 140 screen
 
 The last four aren't in this repo. They're made on your computer, and Git ignores them.
 
-After a Minecraft update, run `.venv\Scripts\python -m classifier.gamefiles` to pick up new items. If you use the online dataset, run `.venv\Scripts\python -m classifier.datasets` after it.
+After a Minecraft update, run `.venv\Scripts\python -m classifier.gamefiles` to pick up new items and recipes. If you use the online dataset, run `.venv\Scripts\python -m classifier.datasets` after it.
 
 ## Licence and credits
 

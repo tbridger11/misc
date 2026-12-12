@@ -48,9 +48,9 @@ function Update()
         label, colour = 'paused', SKIN:GetVariable('Amber')
     end
 
-    SKIN:Bang('!SetOption', 'MeterTime', 'Text', text)
-    SKIN:Bang('!SetOption', 'MeterTime', 'FontColor', colour .. ',255')
-    SKIN:Bang('!SetOption', 'MeterTime', 'InlineSetting', 'Shadow | 4 | 4 | 0 | ' .. shade(colour))
-    SKIN:Bang('!SetOption', 'MeterStatus', 'Text', label)
+    SKIN:Bang('!SetOption', 'UpTime', 'Text', text)
+    SKIN:Bang('!SetOption', 'UpTime', 'FontColor', colour .. ',255')
+    SKIN:Bang('!SetOption', 'UpTime', 'InlineSetting', 'Shadow | 4 | 4 | 0 | ' .. shade(colour))
+    SKIN:Bang('!SetOption', 'UpStatus', 'Text', label)
     return t
 end

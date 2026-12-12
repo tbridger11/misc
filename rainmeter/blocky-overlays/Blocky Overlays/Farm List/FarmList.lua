@@ -3,10 +3,11 @@
 
 local MAX_ITEMS = 60          -- a double chest is 54 slots
 local MAX_FARMS = 8
-local ROWS = 40               -- must match the number of Row meters in FarmList.ini
-local SIZES = 40              -- and the number of Size meters
-local ROWS_Y, UNIT = 36, 19   -- an item is 2 units tall; ingredients, farms and choices are 1
-local DEFAULT_SIZE = 20       -- the tallest the list gets before it scrolls, in units, until you drag it
+local ROWS = 50               -- must match the number of Row meters in FarmList.ini
+local SIZES = 50              -- and the number of Size meters
+local ROWS_Y, UNIT = 36, 15   -- each line of a name is 1 unit tall, and so is an item's number
+local TEXT_H = 13             -- how far apart the two lines of a long name are
+local DEFAULT_SIZE = 26       -- the tallest the list gets before it scrolls, in units, until you drag it
 
 -- What to do with a scan when the farm already has a list
 local CHOICES = {
@@ -42,7 +43,9 @@ function Initialize()
     local f = io.open(saved .. 'farm.txt', 'r')
     if f then
         farm = tonumber(f:read('*l')) or 1
-        size = math.max(2, math.min(SIZES, tonumber(f:read('*l') or '') or DEFAULT_SIZE))
+        local high, px = (f:read('*l') or ''):match('^(%d+)(p?x?)')
+        if high then size = tonumber(high) * (px == 'px' and 1 or 19) / UNIT end    -- older versions counted in steps of 19
+        size = math.max(2, math.min(SIZES, math.floor(size + 0.5)))
         f:close()
     end
     if not exists(farm) then farm = farms()[1] or 1 end
@@ -124,7 +127,7 @@ end
 -- Remembers which farm is showing and how tall the list is
 local function savePlace()
     local f = io.open(saved .. 'farm.txt', 'w')
-    if f then f:write(farm, '\n', size, '\n') f:close() end
+    if f then f:write(farm, '\n', size * UNIT, 'px\n') f:close() end
 end
 
 function changed()
@@ -224,6 +227,44 @@ local function heightOf(from)
     return sum
 end
 
+-- Letter widths in the Blocky List font, for working out where a long name should split
+local THIN = { [' '] = 6, t = 6, ['!'] = 3, ["'"] = 3, [','] = 3, ['.'] = 3, [':'] = 3, i = 3, ['('] = 4.5, [')'] = 4.5, l = 4.5,
+    ['/'] = 7.5, f = 7.5, j = 7.5, k = 7.5 }
+local function wide(text)
+    local sum = 0
+    for c in text:lower():gmatch('.') do sum = sum + (THIN[c] or 9) end
+    return sum
+end
+
+-- Splits a name that's too long over two lines. Anything that still doesn't fit ends in dots
+local function split(text, room)
+    if wide(text) <= room then return text, 1 end
+    local first
+    for at in text:gmatch('() ') do
+        if wide(text:sub(1, at - 1)) <= room then first = at end
+    end
+    if not first then return text, 1 end
+    return text:sub(1, first - 1) .. '#CRLF#' .. text:sub(first + 1), 2
+end
+
+-- Works out what a line says, where it goes and how tall it is
+local function measure(line)
+    local text = ''
+    line.x, line.w = 25, 121
+    if line.kind == 'item' then text = line.it.name
+    elseif line.kind == 'part' then
+        line.x = 6 + line.depth * 6
+        line.w = (line.recipe and 131 or 146) - line.x
+        text = line.n .. ' ' .. line.name
+    elseif line.kind == 'choice' then
+        line.x, line.w, text = 10, 136, CHOICES[line.i][1]
+    else
+        text = os.time() < sureUntil and sureRow == line.i and 'delete?' or nameOf(line.n)
+    end
+    line.text, line.rows = split(text, line.w - 3)
+    line.tall = line.rows + (line.kind == 'item' and 1 or 0)
+end
+
 -- Works out every line there is, then which ones fit
 local function layout()
     lines = {}
@@ -240,6 +281,7 @@ local function layout()
             end
         end
     end
+    for _, line in ipairs(lines) do measure(line) end
     total = heightOf()
     local room = offer and math.max(size, #CHOICES) or size
     view = math.min(total, room)
@@ -250,8 +292,10 @@ local function layout()
     local used = 0
     for i = top, #lines do
         if #shown >= ROWS or used >= room then break end
-        if used + lines[i].tall > room then       -- only room for its name
-            lines[i].tall, lines[i].cut = 1, true
+        if used + lines[i].tall > room then       -- only room for its name, or the start of it
+            lines[i].tall, lines[i].cut = room - used, true
+            lines[i].full = lines[i].rows + (lines[i].kind == 'item' and 1 or 0)
+            lines[i].rows = math.min(lines[i].rows, lines[i].tall)
         end
         lines[i].y = ROWS_Y + used * UNIT
         shown[#shown + 1] = lines[i]
@@ -298,7 +342,15 @@ end
 function EndSize()
     if not sizing then return end
     sizing = false
-    size = math.floor(size / 2 + 0.5) * 2    -- whole items
+    if last > 1 then                         -- settle on the nearest whole item
+        local used, best = 0, size
+        for i = top, #lines do
+            used = used + (lines[i].cut and lines[i].full or lines[i].tall)
+            if used >= 2 and used <= SIZES and (i == top or math.abs(used - size) < math.abs(best - size)) then best = used end
+            if used > size then break end
+        end
+        size = best
+    end
     savePlace()
     render()
 end
@@ -318,7 +370,7 @@ function Open(what, row)
         y = ROWS_Y + view * UNIT
     elseif what == 'count' then
         if not shown[row] or shown[row].kind ~= 'item' then return end
-        x, y, w = 24, shown[row].y + 16, 120
+        x, y, w = 24, shown[row].y + shown[row].rows * TEXT_H - 2, 120
     end
     if menu or offer or sizing then return end
     mode, modeItem, sureUntil = what, row and shown[row].it, 0
@@ -599,46 +651,44 @@ local function show(meter, on) SKIN:Bang(on and '!ShowMeter' or '!HideMeter', me
 
 local function drawLine(i, line, green, amber, red)
     local white, dim = '255,255,255,225', '255,255,255,130'
-    local x, w, text, colour, tip, box, count = 25, last > 1 and 121 or 124, '', white, '', nil, nil
-    local y, off = line.y, 0
+    local colour, tip, box, count = white, '', nil, nil
+    local y, off = line.y, -2
     if line.kind == 'item' then
         local it = line.it
         local complete, left = it.got >= it.need, math.max(0, it.need - it.got)
-        text, box = it.name, complete
+        box = complete
         colour = complete and '255,255,255,90' or white
         count = { it.got .. '/' .. it.need, complete and green .. ',130' or it.got > 0 and amber .. ',255' or dim }
         tip = it.name .. '#CRLF#Need ' .. stacks(it.need) .. (left > 0 and ', ' .. stacks(left) .. ' to go' or ', all done')
-        if line.recipe then off = 17 end
+        off = line.rows * TEXT_H - 1
     elseif line.kind == 'part' then
-        x = 6 + line.depth * 6
-        w = (line.recipe and 131 or last > 1 and 146 or 149) - x
-        text, colour = line.n .. ' ' .. line.name, line.depth == 1 and amber .. ',225' or dim
+        colour = line.depth == 1 and amber .. ',225' or dim
         tip = stacks(line.n) .. ' ' .. line.name .. (line.smelt and '#CRLF#Smelt it in a furnace' or '')
     elseif line.kind == 'choice' then
-        text, tip = CHOICES[line.i][1], CHOICES[line.i][2]
-        x, w, colour = 10, 138, line.i == #CHOICES and dim or white
+        tip = CHOICES[line.i][2]
+        colour = line.i == #CHOICES and dim or white
     else
         local deleting = os.time() < sureUntil and sureRow == line.i
-        text = deleting and 'delete?' or nameOf(line.n)
         colour = deleting and red .. ',255' or line.n == farm and green .. ',255' or white
         tip, box = 'Click to show this farm, right-click twice to delete it', line.n == farm
     end
     set('Row' .. i, 'Y', y - 2)
     set('Row' .. i, 'H', line.tall * UNIT - 1)
     set('Row' .. i, 'ToolTipText', tip)
-    set('Name' .. i, 'X', x)
-    set('Name' .. i, 'W', w)
+    set('Name' .. i, 'X', line.x)
+    set('Name' .. i, 'W', line.w)
+    set('Name' .. i, 'H', line.rows * TEXT_H + 1)
     set('Name' .. i, 'Y', y)
-    set('Name' .. i, 'Text', text)
+    set('Name' .. i, 'Text', line.text)
     set('Name' .. i, 'FontColor', colour)
     if box ~= nil then
-        set('Box' .. i, 'Y', y + 1)
+        set('Box' .. i, 'Y', y)
         set('Box' .. i, 'Shape2', 'Rectangle 3,3,6,6 | StrokeWidth 0 | Fill Color ' .. green .. (box and ',255' or ',0'))
     end
     local more = line.recipe ~= nil and not line.cut
     if line.cut then count = nil end
     if count then
-        set('Count' .. i, 'Y', y + 17)
+        set('Count' .. i, 'Y', y + line.rows * TEXT_H + 1)
         set('Count' .. i, 'Text', count[1])
         set('Count' .. i, 'FontColor', count[2])
     end

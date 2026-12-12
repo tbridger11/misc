@@ -37,14 +37,14 @@ Drag an overlay to move it. Whatever it runs into moves out of its way, and an o
 - Click **reset**, type a farm name, then add items like `hopper 4`. Use `glass 2s` for 2 stacks.
 - Scroll over an item's number to count what you have gathered, or click the number to type it. `+16` and `-16` work too.
 - Drag the bottom edge to make the list shorter or taller. If it doesn't all fit, scroll over the names to move through it.
+- Long names use two lines. Hover over an item to see its full name.
 - Click an item to tick it off. Right-click to delete it, then **undo** appears for 10 seconds.
 - Click **-** to fold the list. It saves itself and holds up to 60 items.
 - Click the arrow next to the name to switch farms or add a new one, up to 8. Right-click a farm twice to delete it.
 - With [Chest Reader](../../chest-reader) set up, a green arrow appears. It fills in the list from a chest screenshot or copied text, and can scan your own chest to fill in what you've got.
 - It also adds a **+** to things you can craft, which shows the total ingredients for however many you still need.
 
-<img src="images/crafting.png" alt="A hopper opened up to show 50 iron ingots and 10 chests, and the choices shown after a scan" width="336">
-<img src="images/farms.png" alt="The farm list with a green upload arrow, and the farm picker showing two farms" width="330">
+<img src="images/crafting.png" alt="A redstone comparator opened up to show its ingredients, and the farm picker showing two farms" width="332">
 
 **Music**
 

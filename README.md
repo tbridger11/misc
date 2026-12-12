@@ -1,2 +1,53 @@
-# misc
-Random stuff like rainmeter overlays, personal side quest projects and more fun stuff. 
+<p align="center">
+  <img src="images/banner.svg" alt="Toby's side quests: random projects and small builds" width="100%">
+</p>
+
+<h3 align="center">The home for everything that isn't a main quest.</h3>
+
+<p align="center">
+  Hi, I'm Toby. This is where I keep random projects, small tools and ideas I built because I wanted them to exist.
+</p>
+
+<p align="center">
+  <a href="#quest-log">Quest log</a> ·
+  <a href="#featured-quest">Featured quest</a> ·
+  <a href="#how-this-repo-works">How it works</a>
+</p>
+
+---
+
+## Quest log
+
+| Quest | What it is | Built with | Status |
+| :-- | :-- | :-- | :-- |
+| **[Minecraft Overlays](minecraft-overlays)** | Timer, stopwatch and farm shopping list that sit on top of the game | Rainmeter, Lua | ✅ Complete |
+| *Next quest* | Not decided yet | | 🔒 Locked |
+
+## Featured quest
+
+<table>
+  <tr>
+    <td width="220" align="center">
+      <a href="minecraft-overlays"><img src="minecraft-overlays/images/screenshot.png" alt="Minecraft Overlays showing a timer, a stopwatch and a farm list" width="190"></a>
+    </td>
+    <td valign="top">
+      <h3><a href="minecraft-overlays">Minecraft Overlays</a></h3>
+      <p>I wanted to see how long I'd been playing and what I still needed for my iron farm without leaving the game.</p>
+      <ul>
+        <li>Countdown timer with a slider, from 1 minute to 8 hours</li>
+        <li>Stopwatch that counts up</li>
+        <li>Farm list that tracks what you've gathered, stacks included</li>
+        <li>An original pixel font</li>
+      </ul>
+      <p><a href="minecraft-overlays#install"><b>Install it</b></a> (Windows only)</p>
+    </td>
+  </tr>
+</table>
+
+## How this repo works
+
+- Each folder is its own project with its own README.
+- If a folder has its own licence, that one applies. Otherwise it's the [main licence](LICENSE).
+- Some quests are finished, some are experiments, and some may never get a sequel.
+
+<p align="center"><sub>Looking for the main quests? They're pinned on my profile.</sub></p>

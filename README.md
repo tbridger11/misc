@@ -21,6 +21,7 @@
 | Quest | What it is | Built with | Status |
 | :-- | :-- | :-- | :-- |
 | **[Minecraft Overlays](minecraft-overlays)** | Timer, stopwatch, farm shopping list and Spotify controls that sit on top of the game | Rainmeter, Lua, C# | ✅ Complete |
+| **[Overlay Hub](overlay-hub)** | Control panel for turning Rainmeter overlays on and off, with profiles | Rainmeter, Lua, PowerShell | ✅ Complete |
 | *Next quest* | Not decided yet | | 🔒 Locked |
 
 ## Featured quest

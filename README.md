@@ -20,7 +20,7 @@
 
 | Quest | What it is | Built with | Status |
 | :-- | :-- | :-- | :-- |
-| **[Minecraft Overlays](minecraft-overlays)** | Timer, stopwatch and farm shopping list that sit on top of the game | Rainmeter, Lua | ✅ Complete |
+| **[Minecraft Overlays](minecraft-overlays)** | Timer, stopwatch, farm shopping list and Spotify controls that sit on top of the game | Rainmeter, Lua, C# | ✅ Complete |
 | *Next quest* | Not decided yet | | 🔒 Locked |
 
 ## Featured quest
@@ -37,6 +37,8 @@
         <li>Countdown timer with a slider, from 1 minute to 8 hours</li>
         <li>Stopwatch that counts up</li>
         <li>Farm list that tracks what you've gathered, stacks included</li>
+        <li>Spotify controls that show the current song</li>
+        <li>Can show and hide itself when Minecraft opens and closes</li>
         <li>An original pixel font</li>
       </ul>
       <p><a href="minecraft-overlays#install"><b>Install it</b></a> (Windows only)</p>

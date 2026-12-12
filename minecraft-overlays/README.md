@@ -1,8 +1,9 @@
 # Minecraft Overlays
 
-A countdown timer, a stopwatch and a farm shopping list that sit on top of your game in a blocky pixel style. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
+A countdown timer, a stopwatch, a farm shopping list and Spotify controls that sit on top of your game in a blocky pixel style. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
 
 <img src="images/screenshot.png" alt="The timer, stopwatch and farm list overlays" width="288">
+<img src="images/music.png" alt="The music overlay, showing a song name with previous, play and skip buttons" width="288">
 
 ## Install
 
@@ -32,6 +33,19 @@ In game, press Esc or open chat to free your mouse, then click the overlays.
 - Click an item to tick it off. Right-click to delete it, then **undo** appears for 10 seconds.
 - Click **-** to fold the list. It saves itself and holds up to 20 items.
 
+**Music**
+
+- Needs the Spotify desktop app.
+- Click the top to open C418's *Minecraft - Volume Alpha*. To open something else, change `Album` in `Music/MinecraftMusic.ini`.
+- It shows the artist and song playing in Spotify, checked every 3 seconds.
+- The buttons go back, play or pause, and skip. They press your keyboard's media keys, so they control whatever app Windows is currently using for media.
+
+## Only show them with Minecraft
+
+This is optional and off to begin with. Open Rainmeter's **Manage** window, choose **Minecraft Overlays > Watcher > MinecraftWatcher.ini** and click **Load**. The overlays then show when Minecraft opens and hide when it closes. Running timers keep counting while hidden.
+
+It looks for Bedrock Edition. For Java Edition, change `Game` to `javaw.exe` in that file, then refresh it. Other Java apps can set that off too.
+
 ## Change how it looks
 
 Right-click an overlay and choose **Edit skin**. The colours and the background (`Solid`, from 0 to 255) are under `[Variables]`. Save, then right-click and choose **Refresh skin**. Refreshing resets a running timer.
@@ -40,10 +54,11 @@ Right-click an overlay and choose **Edit skin**. The colours and the background 
 
 - `Minecraft-Overlays.rmskin`: the installer
 - `Minecraft Overlays/`: the source, as Rainmeter `.ini` files and Lua scripts
+- `Minecraft Overlays/Music/*.exe`: two small helpers, because Rainmeter can't press media keys or read Spotify by itself. `mediakey.exe` presses a media key and `nowplaying.exe` asks Windows for the current Spotify song. Neither goes online. Their full source is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you.
 - `Minecraft Overlays/@Resources/Fonts/`: the original pixel fonts made for this project
 
 ## Licence
 
 [MIT](LICENSE)
 
-This is an unofficial fan project. It is not approved by or associated with Mojang or Microsoft.
+This is an unofficial fan project. It is not approved by or associated with Mojang, Microsoft or Spotify.

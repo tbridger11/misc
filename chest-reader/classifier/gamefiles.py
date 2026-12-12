@@ -5,6 +5,7 @@ cubes, so this draws them the same way from their textures.
 """
 import io
 import json
+import os
 import re
 import struct
 import subprocess
@@ -22,7 +23,9 @@ SIZE = 48  # icons are saved 48x48 (the game's 16x16, three times bigger)
 
 def find_game():
     cmd = "(Get-AppxPackage *MinecraftUWP*).InstallLocation"
-    out = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True,
+    # The full path, so a different powershell.exe in the current folder can't be run by mistake
+    powershell = Path(os.environ["SystemRoot"], "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    out = subprocess.run([str(powershell), "-NoProfile", "-Command", cmd], capture_output=True, text=True,
                          creationflags=subprocess.CREATE_NO_WINDOW).stdout.strip()
     for folder in out.splitlines() + [r"C:\XboxGames\Minecraft for Windows\Content"]:
         packs = Path(folder) / "data" / "resource_packs"

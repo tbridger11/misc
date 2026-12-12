@@ -57,7 +57,9 @@ def main():
     except Exception as e:
         if not args.skin:
             raise
-        Path(__file__).with_name("data").joinpath("last-error.txt").write_text(repr(e), "utf-8")
+        log = Path(__file__).with_name("data") / "last-error.txt"
+        log.parent.mkdir(exist_ok=True)
+        log.write_text(repr(e), "utf-8")
         lines = ["read error"]
 
     if not args.skin:

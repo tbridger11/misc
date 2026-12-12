@@ -37,9 +37,9 @@ It finds every overlay in your Skins folder by itself, and opens whenever Rainme
 - Click the arrow to fold it away, and drag it anywhere. It sits behind your other windows unless you open it with the shortcut.
 - Scroll if the list is too long to fit.
 
-## With Minecraft Overlays
+## With Blocky Overlays
 
-If you have [Minecraft Overlays](../minecraft-overlays) installed, they get their own section with a switch for **Only show with Minecraft**. Ticked overlays then wait until the game opens.
+If you have [Blocky Overlays](../blocky-overlays) installed, they get their own section with a switch for **Only show with Minecraft**. Ticked overlays then wait until the game opens.
 
 ## Change how it looks
 

@@ -5,6 +5,7 @@ labelled. It's Java Edition, so some pictures and names differ from Bedrock. Its
 "other" with no details, so keep it to yourself and don't upload it anywhere.
 https://huggingface.co/datasets/MinhLe999/minecraft-inventory-capture
 """
+import hashlib
 import json
 import re
 import tarfile
@@ -16,13 +17,16 @@ import numpy as np
 from . import vision
 from .gamefiles import ICONS, ROOT, Game, title
 
-URL = "https://huggingface.co/datasets/MinhLe999/minecraft-inventory-capture/resolve/main/"
+URL = "https://huggingface.co/datasets/MinhLe999/minecraft-inventory-capture/resolve/e7b0e7290a2ecb732aac8c5958f573045702c6c7/"
 FOLDER = ROOT / "datasets" / "minecraft-inventory-capture"
-PARTS = ["data/happyvn/shard_04.tar", "data/focus/natural_2/shard_00.tar", "data/focus/happyvn/shard_01.tar"]  # 9 GB in all, these are 665 MB
+# 9 GB in all, these are 665 MB. The long numbers are SHA-256 fingerprints, so a changed file is refused
+PARTS = {"data/happyvn/shard_04.tar": "e3b29d2beb3f6933806ffb44202a1642efe0b895576e3f6d1ba3ee489ec1a696",
+         "data/focus/natural_2/shard_00.tar": "6309d607721a64da40d3a81f3342c835f028f2c96d704460c25bc557d3ac7f21",
+         "data/focus/happyvn/shard_01.tar": "43a0a5deb602a781f98f10742c7ea7020b86dd2198dd117c068941ec5078cac9"}
 
 
 def download():
-    for part in PARTS:
+    for part, fingerprint in PARTS.items():
         done = FOLDER / Path(part).with_suffix("")
         if done.exists():
             continue
@@ -30,6 +34,11 @@ def download():
         temp = FOLDER / "part.tar"
         FOLDER.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(URL + part, temp)
+        with open(temp, "rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != fingerprint:
+                f.close()
+                temp.unlink()
+                raise SystemExit(f"{part} isn't the file that was expected, so it wasn't used. Try again.")
         with tarfile.open(temp) as tar:
             for entry in tar:  # only pictures and labels, and only by their own names
                 name = Path(entry.name).name

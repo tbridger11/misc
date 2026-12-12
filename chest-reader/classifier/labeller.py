@@ -25,7 +25,7 @@ class Labeller:
         self.active = False  # is there an item waiting for an answer?
         self.todo, self.message = [], ""
         self.root = tk.Tk()
-        self.root.title("Minecraft inventory classifier")
+        self.root.title("Chest Reader")
         self.root.configure(bg=BACK)
         self.root.geometry("1180x800")
         self.root.protocol("WM_DELETE_WINDOW", self.stop)

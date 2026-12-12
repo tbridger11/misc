@@ -1,12 +1,16 @@
-# Minecraft inventory classifier
+# Chest Reader
 
-Reads a Minecraft (Bedrock) inventory or chest screenshot and works out what's in it, then sends the list to the [Farm List overlay](https://github.com/tbridger11/misc/tree/main/rainmeter/minecraft-overlays).
+An inventory classifier for Minecraft.
+
+> **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**
+
+Reads a Minecraft (Bedrock) inventory or chest screenshot and works out what's in it, then sends the list to the [Farm List overlay](https://github.com/tbridger11/misc/tree/main/rainmeter/blocky-overlays).
 
 It compares each slot with pictures from your own copy of the game, plus any slots you've labelled, and picks the closest match. Your screenshots stay on your computer.
 
 ## Set it up
 
-You need Windows, Minecraft Bedrock Edition and [Python 3](https://www.python.org/downloads/). Download this folder, open a terminal in it and run these one at a time:
+You need Windows, Minecraft Bedrock Edition and [Python 3.13](https://www.python.org/downloads/). Download this folder, open a terminal in it and run these one at a time:
 
 ```powershell
 python -m venv .venv
@@ -82,4 +86,8 @@ The last four aren't in this repo. They're made on your computer, and Git ignore
 
 After a Minecraft update, run `.venv\Scripts\python -m classifier.gamefiles` to pick up new items. If you use the online dataset, run `.venv\Scripts\python -m classifier.datasets` after it.
 
-This is an unofficial fan project. It is not approved by or associated with Mojang or Microsoft.
+## Licence and credits
+
+The code is under the [MIT licence](https://github.com/tbridger11/misc/blob/main/LICENSE). That doesn't cover Minecraft's pictures, which belong to Mojang, or the online dataset, which is by [MinhLe999](https://huggingface.co/datasets/MinhLe999/minecraft-inventory-capture). Neither is included here, so don't share the ones it puts on your computer.
+
+Made by [tbridger11](https://github.com/tbridger11), not Mojang. For problems or questions, [open an issue](https://github.com/tbridger11/misc/issues).

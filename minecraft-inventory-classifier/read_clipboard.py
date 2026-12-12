@@ -1,0 +1,73 @@
+"""Reads the inventory screenshot you just copied, and sends the list to the Farm List overlay.
+
+The overlay's upload button runs this. Run it yourself with no options to just print the list.
+    --skin <folder>   (the overlay fills this in, then waits for scan.txt to appear there)
+"""
+import argparse
+import os
+from pathlib import Path
+
+
+class Problem(Exception):
+    """Something to tell the user, short enough to fit on the overlay."""
+
+
+def from_clipboard():
+    from PIL import Image, ImageGrab
+    found = ImageGrab.grabclipboard()
+    if isinstance(found, list):  # a file was copied rather than a picture
+        found = next((Image.open(f) for f in found if Path(f).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".bmp"}), None)
+    if found is None:
+        raise Problem("no picture")
+    return found
+
+
+def read(picture):
+    """Returns {item: count} with the same item in several slots added together."""
+    from classifier import gamefiles, model, vision
+    if not (gamefiles.ICONS / "digits.png").exists():
+        raise Problem("run it first")  # run.py copies the item pictures
+    image = vision.load(picture)
+    slots = vision.storage_only(vision.find_slots(image))
+    if not slots:
+        raise Problem("no slots")
+    brain, back, totals, unsure = model.trained(), model.background(image, slots), {}, set()
+    for slot in slots:
+        if vision.is_empty(image, slot):
+            continue
+        picture, count, seen = model.look(image, slot)
+        guesses = brain.guess(picture, seen, back)
+        name, difference = guesses[0]
+        if difference > model.UNSURE or model.too_close(guesses):
+            unsure.add(name)
+        totals[name] = totals.get(name, 0) + count
+    if not totals:
+        raise Problem("it's empty")
+    return {name + "?" * (name in unsure): count for name, count in sorted(totals.items(), key=lambda kv: -kv[1])}
+
+
+def main():
+    ask = argparse.ArgumentParser()
+    ask.add_argument("--skin")
+    args = ask.parse_args()
+    try:
+        lines = ["ok"] + [f"{count}\t{name}" for name, count in read(from_clipboard()).items()]
+    except Problem as e:
+        lines = [str(e)]
+    except Exception as e:
+        if not args.skin:
+            raise
+        Path(__file__).with_name("data").joinpath("last-error.txt").write_text(repr(e), "utf-8")
+        lines = ["read error"]
+
+    if not args.skin:
+        print("\n".join(lines))
+        return
+    # Written under another name first, so the overlay never sees half a list
+    part = Path(args.skin, "scan.part")
+    part.write_text("\n".join(lines) + "\n", "cp1252", errors="replace")
+    os.replace(part, Path(args.skin, "scan.txt"))
+
+
+if __name__ == "__main__":
+    main()

@@ -32,6 +32,10 @@ In game, press Esc or open chat to free your mouse, then click the overlays.
 - Scroll over an item to count what you have gathered, or click the count to type it. `+16` and `-16` work too.
 - Click an item to tick it off. Right-click to delete it, then **undo** appears for 10 seconds.
 - Click **-** to fold the list. It saves itself and holds up to 20 items.
+- Click the arrow next to the name to switch farms or add a new one, up to 8. Right-click a farm twice to delete it.
+- It can also fill in the list from a screenshot of a chest. Set up [Minecraft Inventory Classifier](../../minecraft-inventory-classifier) first, then a green arrow appears.
+
+<img src="images/farms.png" alt="The farm list with a green upload arrow, and the farm picker showing two farms" width="330">
 
 **Music**
 

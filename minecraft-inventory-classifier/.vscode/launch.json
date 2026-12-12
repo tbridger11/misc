@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Label, train and test", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "Read the copied screenshot", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/read_clipboard.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" }
+  ]
+}

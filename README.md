@@ -22,6 +22,7 @@
 | :-- | :-- | :-- | :-- |
 | **[Minecraft Overlays](rainmeter/minecraft-overlays)** | Timer, stopwatch, farm shopping list and Spotify controls that sit on top of the game | Rainmeter, Lua, C# | ✅ Complete |
 | **[Overlay Hub](rainmeter/overlay-hub)** | Control panel for turning Rainmeter overlays on and off, with profiles | Rainmeter, Lua, PowerShell | ✅ Complete |
+| **[Minecraft Inventory Classifier](minecraft-inventory-classifier)** | Reads a chest screenshot, works out what's in it and fills in the farm list | Python, OpenCV | 🚧 In progress |
 | *Next quest* | Not decided yet | | 🔒 Locked |
 
 ## Featured quest
@@ -37,7 +38,8 @@
       <ul>
         <li>Countdown timer with a slider, from 1 minute to 8 hours</li>
         <li>Stopwatch that counts up</li>
-        <li>Farm list that tracks what you've gathered, stacks included</li>
+        <li>Farm lists that track what you've gathered, stacks included</li>
+        <li>Can fill in a list from a <a href="minecraft-inventory-classifier">chest screenshot</a></li>
         <li>Spotify controls that show the current song</li>
         <li>Can show and hide itself when Minecraft opens and closes</li>
         <li>An original pixel font</li>

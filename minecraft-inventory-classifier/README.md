@@ -1,0 +1,85 @@
+# Minecraft inventory classifier
+
+Reads a Minecraft (Bedrock) inventory or chest screenshot and works out what's in it, then sends the list to the [Farm List overlay](https://github.com/tbridger11/misc/tree/main/rainmeter/minecraft-overlays).
+
+It compares each slot with pictures from your own copy of the game, plus any slots you've labelled, and picks the closest match. Your screenshots stay on your computer.
+
+## Set it up
+
+You need Windows, Minecraft Bedrock Edition and [Python 3](https://www.python.org/downloads/). Download this folder, open a terminal in it and run these one at a time:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python run.py
+```
+
+The first run copies the item pictures from your Minecraft install. After that, use the last command again, or open the folder in VS Code and press **F5**.
+
+**Optional, but much more accurate on blocks:** run `.venv\Scripts\python -m classifier.datasets`. It downloads 665 MB of labelled Java chest screenshots from [Minecraft Inventory Capture](https://huggingface.co/datasets/MinhLe999/minecraft-inventory-capture) and picks examples from them.
+
+## Train it
+
+1. Run it, as above. A window opens.
+2. Snip a chest or inventory with **Win + Shift + S**, then press **Ctrl + V** in the window. You can paste more at any time.
+3. For each item, check the guess and press **Enter**, or type the right name first.
+
+When you've done them all, it trains on your labels and shows its score. Every fourth screenshot is kept back for testing, and you can change that with the tick box in the window. Pasted screenshots are saved in the `screenshots` folder. Keep them there, as it trains from them each time.
+
+You can close the window part way through. Your labels are saved, and Run carries on from there.
+
+| Key | What it does |
+| :-- | :-- |
+| Ctrl + V | Add the copied screenshot |
+| Enter | Save and go to the next item |
+| Up / Down | Choose from the list |
+| Esc | Skip, not an item |
+| Page Up | Go back one |
+
+## Use it with the overlay
+
+1. The first time, right-click the Farm List, choose **Edit skin** and set `Reader=` to this folder's full path. Save, then right-click and choose **Refresh skin**.
+2. Open the chest or inventory, press **Win + Shift + S** and snip it.
+3. Click the green arrow on the Farm List overlay.
+
+If the farm already has a list, it asks before replacing it. A **?** after a name means it wasn't sure, or another item looks nearly the same.
+
+## How good is it?
+
+Tested on real Java Edition chests from the online dataset that it never learned from:
+
+| | Ordinary chests | Chests full of look-alike blocks |
+| :-- | :-- | :-- |
+| Item pictures from the game only | 82% | 84% |
+| With real examples as well | 99.8% | 99.3% |
+
+Finding the slots and reading the numbers was right every time across 140 screenshots. On the first real Bedrock screenshot it got all 20 items right, but it was fixed using that same screenshot, so label a few more to get a fair score.
+
+## Good screenshots
+
+- Use full-size screenshots, not shrunk or zoomed ones.
+- Use Minecraft's normal textures and the Classic UI.
+- Keep the mouse off the items, as the name box covers them.
+- In a chest, your own inventory is counted too. Snip just the chest if you don't want that.
+
+## What's in here
+
+| File | What it does |
+| :-- | :-- |
+| `run.py` | Opens the window to paste, label, train and test |
+| `read_clipboard.py` | Reads the copied screenshot for the overlay |
+| `classifier/gamefiles.py` | Gets the item pictures from your Minecraft install |
+| `classifier/vision.py` | Finds the slots and reads the numbers |
+| `classifier/datasets.py` | Downloads part of an online dataset of Java chest screenshots and picks examples from it |
+| `classifier/model.py` | Works out which item it is |
+| `classifier/labeller.py` | The labelling window |
+| `minecraft-icons/` | The item pictures. These belong to Mojang, so don't upload them |
+| `datasets/` | The online dataset. Its licence isn't clear, so don't upload it |
+| `minecraft-raw/` | Every texture from the game, unchanged. Also Mojang's |
+| `data/labels.json` | Your labels |
+
+The last four aren't in this repo. They're made on your computer, and Git ignores them.
+
+After a Minecraft update, run `.venv\Scripts\python -m classifier.gamefiles` to pick up new items. If you use the online dataset, run `.venv\Scripts\python -m classifier.datasets` after it.
+
+This is an unofficial fan project. It is not approved by or associated with Mojang or Microsoft.

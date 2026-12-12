@@ -16,6 +16,8 @@ A timer and stopwatch, a farm shopping list and Spotify controls that sit on top
 
 In game, press Esc or open chat to free your mouse, then click the overlays.
 
+To update, install the new version over the old one. Your farm lists, timers and most settings are kept. If you changed the Watcher's settings, set those again.
+
 ## Move them around
 
 Drag an overlay to move it. Whatever it runs into moves out of its way, and an overlay that gets taller pushes the others down. They won't cover each other, as long as there's room on the screen.
@@ -28,6 +30,7 @@ Drag an overlay to move it. Whatever it runs into moves out of its way, and an o
 - Click one to start or pause it.
 - Drag the slider to set the countdown, from 1 minute to 8 hours. The steps get bigger as you slide right. Scroll to add or take off 1 minute.
 - The countdown flashes and plays a sound when time is up.
+- Both carry on after a restart. If the countdown runs out while your PC is off, it shows "time's up!" when you're back.
 
 **Farm list**
 
@@ -62,7 +65,7 @@ It looks for Bedrock Edition. For Java Edition, change `Game` to `javaw.exe` in 
 
 ## Change how it looks
 
-Right-click an overlay and choose **Edit skin**. The colours and the background (`Solid`, from 0 to 255) are under `[Variables]`. Save, then right-click and choose **Refresh skin**. Refreshing resets a running timer.
+Right-click an overlay and choose **Edit skin**. The colours and the background (`Solid`, from 0 to 255) are under `[Variables]`. Save, then right-click and choose **Refresh skin**.
 
 ## Files
 

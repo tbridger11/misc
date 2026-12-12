@@ -3,6 +3,18 @@
 function Initialize()
     elapsed = 0        -- seconds banked before the current run
     startedAt = nil    -- set while running
+    file = SKIN:GetVariable('SETTINGSPATH') .. 'BlockyOverlays-stopwatch.txt'
+    local f = io.open(file, 'r')
+    if not f then return end
+    local banked, started = (f:read('*l') or ''):match('^(%d+) (%d+)$')
+    f:close()
+    if banked then elapsed, startedAt = tonumber(banked), started ~= '0' and tonumber(started) or nil end
+end
+
+-- Saved after every change, so it carries on after a refresh, a restart or an update
+local function save()
+    local f = io.open(file, 'w')
+    if f then f:write(elapsed, ' ', startedAt or 0, '\n') f:close() end
 end
 
 local function seconds()
@@ -10,6 +22,7 @@ local function seconds()
 end
 
 local function refresh()
+    save()
     SKIN:Bang('!UpdateMeasure', 'MeasureStopwatch')
     SKIN:Bang('!UpdateMeter', '*')
     SKIN:Bang('!Redraw')

@@ -1,5 +1,5 @@
--- Farm shopping lists. Each farm's list is saved next to this file after every change:
--- list.txt is the first farm, then list2.txt, list3.txt and so on.
+-- Farm shopping lists. Each farm's list is saved after every change, next to Rainmeter.ini so that updating
+-- the overlays can't wipe it: BlockyOverlays-list.txt is the first farm, then BlockyOverlays-list2.txt and so on.
 
 local MAX_ITEMS = 60          -- a double chest is 54 slots
 local MAX_FARMS = 8
@@ -23,6 +23,8 @@ local SHORT = { redstone = 'redstone dust', repeater = 'redstone repeater', comp
 
 function Initialize()
     folder = SKIN:GetVariable('CURRENTPATH')
+    saved = SKIN:GetVariable('SETTINGSPATH') .. 'BlockyOverlays-'
+    moveOld()
     farm = 1                 -- which farm is showing
     menu = false             -- is the farm picker open?
     size = DEFAULT_SIZE      -- how tall the list can get, in units
@@ -37,7 +39,7 @@ function Initialize()
     mode = nil               -- what the text box is asking for: 'name', 'item' or 'count'
     pending = nil            -- open the text box again on the next update
     sureUntil, undoUntil, snapshot = 0, 0, nil
-    local f = io.open(folder .. 'farm.txt', 'r')
+    local f = io.open(saved .. 'farm.txt', 'r')
     if f then
         farm = tonumber(f:read('*l')) or 1
         size = math.max(2, math.min(SIZES, tonumber(f:read('*l') or '') or DEFAULT_SIZE))
@@ -52,7 +54,28 @@ end
 
 -- ---------- saving ----------
 
-function pathOf(n) return folder .. 'list' .. (n == 1 and '' or n) .. '.txt' end
+local function fileOf(n) return 'list' .. (n == 1 and '' or n) .. '.txt' end
+function pathOf(n) return saved .. fileOf(n) end
+
+-- Older versions kept the lists in this folder, which the installer moves into @Backup when updating.
+-- Copies them over the first time
+function moveOld()
+    local new = io.open(saved .. 'farm.txt', 'r')
+    if new then return new:close() end
+    local backup = SKIN:GetVariable('SKINSPATH') .. '@Backup\\' .. SKIN:GetVariable('CURRENTCONFIG') .. '\\'
+    for n = 0, MAX_FARMS do
+        local name = n == 0 and 'farm.txt' or fileOf(n)
+        local from = io.open(folder .. name, 'r') or io.open(backup .. name, 'r')
+        local to = from and io.open(saved .. name, 'w')
+        if to then to:write(from:read('*a')) to:close() end
+        if from then from:close() end
+    end
+    local f = io.open(saved .. 'farm.txt', 'r')
+    if f then f:close() else
+        f = io.open(saved .. 'farm.txt', 'w')
+        if f then f:write('1\n') f:close() end
+    end
+end
 
 function exists(n)
     local f = io.open(pathOf(n), 'r')
@@ -100,7 +123,7 @@ end
 
 -- Remembers which farm is showing and how tall the list is
 local function savePlace()
-    local f = io.open(folder .. 'farm.txt', 'w')
+    local f = io.open(saved .. 'farm.txt', 'w')
     if f then f:write(farm, '\n', size, '\n') f:close() end
 end
 

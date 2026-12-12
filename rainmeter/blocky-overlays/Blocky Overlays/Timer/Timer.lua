@@ -22,9 +22,28 @@ function Initialize()
     endsAt = 0
     state = 'idle'
     sliding = false
+    file = SKIN:GetVariable('SETTINGSPATH') .. 'BlockyOverlays-timer.txt'
+    restore()
+end
+
+-- Saved after every change, so a timer carries on after a refresh, a restart or an update
+local function save()
+    local f = io.open(file, 'w')
+    if f then f:write(table.concat({ state, total, remaining, endsAt }, ' '), '\n') f:close() end
+end
+
+function restore()
+    local f = io.open(file, 'r')
+    if not f then return end
+    local was, t, left, ends = (f:read('*l') or ''):match('^(%a+) (%d+) (%d+) (%d+)$')
+    f:close()
+    if was ~= 'running' and was ~= 'paused' and was ~= 'done' then return end
+    state, total, remaining, endsAt = was, tonumber(t), tonumber(left), tonumber(ends)
+    if state == 'running' and endsAt <= os.time() then state, remaining = 'done', 0 end    -- ran out while this was closed
 end
 
 local function refresh()
+    save()
     SKIN:Bang('!UpdateMeasure', 'MeasureTimer')
     SKIN:Bang('!UpdateMeter', '*')
     SKIN:Bang('!Redraw')
@@ -124,6 +143,7 @@ function Update()
         remaining = math.max(0, endsAt - os.time())
         if remaining == 0 then
             state = 'done'
+            save()
             SKIN:Bang('Play', SKIN:GetVariable('Sound'))
         end
     end

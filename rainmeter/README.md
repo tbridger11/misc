@@ -8,3 +8,5 @@ Desktop overlays I've made for [Rainmeter](https://www.rainmeter.net), a free Wi
 | **[Overlay Hub](overlay-hub)** | Control panel for turning any Rainmeter overlay on and off, with profiles | [Overlay-Hub.rmskin](overlay-hub/Overlay-Hub.rmskin) |
 
 They work on their own or together. To install one, open its page, download the `.rmskin` file and double-click it.
+
+Not official Minecraft products. Not approved by or associated with Mojang or Microsoft.

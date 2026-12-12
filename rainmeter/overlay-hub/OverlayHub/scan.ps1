@@ -13,9 +13,10 @@ foreach ($group in $files | Group-Object DirectoryName | Sort-Object Name) {
     $config = $group.Name.Substring($Skins.Length)
     if ($config -eq $Me -or $config -match '(^|\\)Load All$') { continue }
     $names = @($group.Group | Sort-Object Name | ForEach-Object Name)
-    if ($names -contains 'MinecraftWatcher.ini') {
-        $list = Select-String -LiteralPath "$($group.Name)\MinecraftWatcher.ini" -Pattern '^Overlays=(.+)$' | Select-Object -First 1
-        "watcher`t$config`t$($list.Matches[0].Groups[1].Value.Trim())"
+    $watcher = $names | Where-Object { $_ -in 'GameWatcher.ini', 'MinecraftWatcher.ini' } | Select-Object -First 1    # the second is its old name
+    if ($watcher) {
+        $list = Select-String -LiteralPath "$($group.Name)\$watcher" -Pattern '^Overlays=(.+)$' | Select-Object -First 1
+        "watcher`t$config`t$($list.Matches[0].Groups[1].Value.Trim())`t$watcher"
     }
     else { "overlay`t$config`t$($names -join '|')" }
 }

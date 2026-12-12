@@ -27,27 +27,22 @@
 
 ## Featured quest
 
-<table>
-  <tr>
-    <td width="220" align="center">
-      <a href="rainmeter/blocky-overlays"><img src="rainmeter/blocky-overlays/images/screenshot.png" alt="Blocky Overlays showing a timer, a stopwatch and a farm list" width="190"></a>
-    </td>
-    <td valign="top">
-      <h3><a href="rainmeter/blocky-overlays">Blocky Overlays</a></h3>
-      <p>I wanted to see how long I'd been playing and what I still needed for my iron farm without leaving the game.</p>
-      <ul>
-        <li>Countdown timer with a slider, from 1 minute to 8 hours, and a stopwatch. Show either or both</li>
-        <li>Overlays push each other out of the way when you move or resize them</li>
-        <li>Farm lists that track what you've gathered, stacks included</li>
-        <li>Can fill in a list from a <a href="chest-reader">chest screenshot</a></li>
-        <li>Spotify controls that show the current song</li>
-        <li>Can show and hide itself when Minecraft opens and closes</li>
-        <li>An original pixel font</li>
-      </ul>
-      <p><a href="rainmeter/blocky-overlays#install"><b>Install it</b></a> (Windows only)</p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="rainmeter/blocky-overlays"><img src="rainmeter/blocky-overlays/images/demo.gif" alt="Blocky Overlays filling in a farm list, running a timer and ticking off items" width="720"></a>
+</p>
+
+<h3><a href="rainmeter/blocky-overlays">Blocky Overlays</a></h3>
+<p>I wanted to see how long I'd been playing and what I still needed for my iron farm without leaving the game.</p>
+<ul>
+  <li>Countdown timer with a slider, from 1 minute to 8 hours, and a stopwatch. Show either or both</li>
+  <li>Overlays push each other out of the way when you move or resize them</li>
+  <li>Farm lists that track what you've gathered, stacks included</li>
+  <li>Can fill in a list from a <a href="chest-reader">chest screenshot</a></li>
+  <li>Spotify controls that show the current song</li>
+  <li>Can show and hide itself when Minecraft opens and closes</li>
+  <li>An original pixel font</li>
+</ul>
+<p><a href="rainmeter/blocky-overlays#install"><b>Install it</b></a> (Windows only)</p>
 
 ## How this repo works
 

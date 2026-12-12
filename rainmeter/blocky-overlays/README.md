@@ -4,8 +4,9 @@
 
 A timer and stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
 
-<img src="images/screenshot.png" alt="The timer, stopwatch and farm list overlays" width="288">
-<img src="images/music.png" alt="The music overlay, showing a song name with previous, play and skip buttons" width="288">
+<p align="center"><img src="images/demo.gif" alt="Copying a list of materials and clicking the green arrow fills in the farm list. A timer starts, a hopper opens to show its ingredients, and items are counted and ticked off" width="720"></p>
+
+<p align="center"><sub>The overlays are real. The world behind them was drawn for this page and isn't from Minecraft.</sub></p>
 
 ## Install
 
@@ -22,6 +23,8 @@ To update, install the new version over the old one. Your farm lists, timers and
 
 Drag an overlay to move it. Whatever it runs into moves out of its way, and an overlay that gets taller pushes the others down. They won't cover each other, as long as there's room on the screen.
 
+<p align="center"><img src="images/push.gif" alt="Dragging the timer pushes the farm list out of the way, then dragging the farm list pushes the timer" width="600"></p>
+
 ## How to use
 
 **Timer and stopwatch**
@@ -37,25 +40,27 @@ Drag an overlay to move it. Whatever it runs into moves out of its way, and an o
 - Click **reset**, type a farm name, then add items like `hopper 4`. Use `glass 2s` for 2 stacks.
 - Scroll over an item's number to count what you have gathered, or click the number to type it. `+16` and `-16` work too.
 - Drag the bottom edge to make the list shorter or taller. If it doesn't all fit, scroll over the names to move through it.
-- Long names use two lines. Hover over an item to see its full name.
+- Long names use two or three lines.
 - Click an item to tick it off. Right-click to delete it, then **undo** appears for 10 seconds.
 - Click **-** to fold the list. It saves itself and holds up to 60 items.
 - Click the arrow next to the name to switch farms or add a new one, up to 8. Right-click a farm twice to delete it.
 - With [Chest Reader](../../chest-reader) set up, a green arrow appears. It fills in the list from a chest screenshot or copied text, and can scan your own chest to fill in what you've got.
 - It also adds a **+** to things you can craft, which shows the total ingredients for however many you still need.
 
-<img src="images/crafting.png" alt="A redstone comparator opened up to show its ingredients, and the farm picker showing two farms" width="332">
+<img src="images/crafting.png" alt="A redstone comparator opened up to show its ingredients, and the farm picker showing two farms" width="480">
 
 **Music**
 
+<img src="images/music.png" alt="The music overlay, showing a song name with previous, play and skip buttons" width="320">
+
 - Needs the Spotify desktop app.
-- Click the top to open C418's *Minecraft - Volume Alpha*. To open something else, change `Album` in `Music/MinecraftMusic.ini`.
+- Click the top to open C418's *Minecraft - Volume Alpha*. To open something else, change `Album` in `Music/Music.ini`.
 - It shows the artist and song playing in Spotify, checked every 3 seconds.
 - The buttons go back, play or pause, and skip. The middle one shows pause while Spotify is playing. They press your keyboard's media keys, so they control whatever app Windows is currently using for media.
 
 ## Only show them with Minecraft
 
-This is optional and off to begin with. Open Rainmeter's **Manage** window, choose **Blocky Overlays > Watcher > MinecraftWatcher.ini** and click **Load**. The overlays then show when Minecraft opens and hide when it closes. Running timers keep counting while hidden.
+This is optional and off to begin with. Open Rainmeter's **Manage** window, choose **Blocky Overlays > Watcher > GameWatcher.ini** and click **Load**. The overlays then show when Minecraft opens and hide when it closes. Running timers keep counting while hidden.
 
 It also fades the overlays out while Discord's in-game overlay is showing something, such as a message, then fades them back in. If Discord stays on screen, they come back after 15 seconds. Set `HideForDiscord` to 0 in that file to turn this off.
 

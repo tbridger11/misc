@@ -236,15 +236,18 @@ local function wide(text)
     return sum
 end
 
--- Splits a name that's too long over two lines. Anything that still doesn't fit ends in dots
-local function split(text, room)
+-- Splits a name that's too long over two or three lines. Anything that still doesn't fit ends in dots
+local split
+function split(text, room, left)
     if wide(text) <= room then return text, 1 end
     local first
     for at in text:gmatch('() ') do
         if wide(text:sub(1, at - 1)) <= room then first = at end
     end
     if not first then return text, 1 end
-    return text:sub(1, first - 1) .. '#CRLF#' .. text:sub(first + 1), 2
+    local rest, rows = text:sub(first + 1), 1
+    if (left or 3) > 2 then rest, rows = split(rest, room, 2) end
+    return text:sub(1, first - 1) .. '#CRLF#' .. rest, rows + 1
 end
 
 -- Works out what a line says, where it goes and how tall it is

@@ -56,3 +56,5 @@ Right-click it and choose **Edit skin**. The colours, font and background (`Soli
 ## Licence
 
 [MIT](LICENSE)
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

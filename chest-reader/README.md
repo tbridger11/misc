@@ -8,7 +8,7 @@ Reads a Minecraft (Bedrock) inventory or chest screenshot, or a written list of 
 
 <p align="center"><img src="https://raw.githubusercontent.com/tbridger11/misc/main/rainmeter/blocky-overlays/images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></p>
 
-<p align="center"><sub>The video, the chest, the world and the classifier panel were drawn to show what's happening. It normally runs without a window.</sub></p>
+<p align="center"><sub>The blocky world, chest and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork. The video and classifier panel are drawn to show what's happening, as it normally runs without a window.</sub></p>
 
 ## How it works
 

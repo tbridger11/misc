@@ -31,6 +31,8 @@
   <a href="rainmeter/blocky-overlays"><img src="rainmeter/blocky-overlays/images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></a>
 </p>
 
+<p align="center"><sub>The blocky world, chest and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork.</sub></p>
+
 <h3><a href="rainmeter/blocky-overlays">Blocky Overlays</a></h3>
 <p>I wanted to see how long I'd been playing and what I still needed for my iron farm without leaving the game.</p>
 <ul>

@@ -6,7 +6,7 @@ A timer and stopwatch, a farm shopping list and Spotify controls that sit on top
 
 <p align="center"><img src="images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></p>
 
-<p align="center"><sub>The overlays are real. The video, the chest, the world and the classifier panel were drawn to show what's happening. The classifier normally runs without a window.</sub></p>
+<p align="center"><sub>The blocky world, chest and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork. The overlays are real. The video and classifier panel are drawn to show what's happening, as the classifier normally runs without a window.</sub></p>
 
 ## Install
 
@@ -24,6 +24,8 @@ To update, install the new version over the old one. Your farm lists, timers and
 Drag an overlay to move it. Whatever it runs into moves out of its way, and an overlay that gets taller pushes the others down. They won't cover each other, as long as there's room on the screen.
 
 <p align="center"><img src="images/push.gif" alt="Dragging the timer pushes the farm list out of the way, then dragging the farm list pushes the timer" width="600"></p>
+
+<p align="center"><sub>Custom-made background, not Mojang's artwork.</sub></p>
 
 ## How to use
 

@@ -5,6 +5,7 @@ which are subtitles, video titles, buttons or the overlays.
 """
 import difflib
 import math
+import os
 import re
 import subprocess
 import tempfile
@@ -17,6 +18,8 @@ import numpy as np
 from . import textlist
 
 BIGGEST = 2500  # Windows won't read pictures much larger than this
+# The full path, so a different powershell.exe in the current folder can't be run by mistake
+POWERSHELL = Path(os.environ["SystemRoot"], "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
 
 
 def versions(image):
@@ -42,7 +45,7 @@ def words(image):
             if picture.ndim == 3:
                 picture = cv2.cvtColor(picture, cv2.COLOR_RGB2BGR)
             cv2.imencode(".png", picture)[1].tofile(str(Path(folder, name + ".png")))
-        run = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(Path(__file__).with_name("ocr.ps1")), folder],
+        run = subprocess.run([str(POWERSHELL), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(Path(__file__).with_name("ocr.ps1")), folder],
                              capture_output=True, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW)
     if run.returncode:
         raise RuntimeError(run.stderr.decode("utf-8", "replace")[:500] or f"text reader stopped ({run.returncode})")

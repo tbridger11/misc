@@ -8,6 +8,7 @@ slots to the pictures it compares against, so it learns from a single example an
 import json
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image
 
@@ -16,6 +17,7 @@ from .gamefiles import ICONS, ROOT
 
 SIZE = 24              # pictures are compared at 24x24
 CLOSE = 0.3            # items this close to the best match are too alike to be sure about
+VIDEO_UNSURE = 28      # the same for videos, where the colours are further out
 UNSURE = 12            # average colour difference above this means "not sure" (95% of right answers are under 11)
 LABELS = ROOT / "data" / "labels.json"
 SHOTS = ROOT / "screenshots"
@@ -92,7 +94,7 @@ class Model:
             self._quick = background, [(small * mask).reshape(n, -1), (small ** 2 * mask).sum(-1).reshape(n, -1), mask.reshape(n, -1)]
         return self._quick[1]
 
-    def guess(self, picture, seen, background=(GREY,) * 3, top=5):
+    def guess(self, picture, seen, background=(GREY,) * 3, top=5, video=False):
         """The closest items as (name, difference), best first. Lower is closer."""
         background = tuple(int(c) for c in background)
         pic, see = picture.astype(np.float32), visible(seen)
@@ -106,6 +108,8 @@ class Model:
 
         # Second pass: compare the closest ones properly
         full = self._on(near, background)[:, 1:-1, 1:-1]
+        if video:
+            see = cv2.erode(see, np.ones((3, 3)))  # the number is blurred, so it spreads
         mm = (self.mask[near] * see)[:, 1:-1, 1:-1]
         size = mm.sum((1, 2))
         score = np.full(len(near), np.inf, np.float32)
@@ -129,12 +133,41 @@ def too_close(guesses):
     return [name for name, difference in guesses[1:] if difference < limit]
 
 
-def look(image, slot):
+def look(image, slot, video=False, where=None):
     """What the model needs to know about a slot."""
-    count, seen = vision.read_count(image, slot)
+    count, seen = vision.read_count(image, slot, video, where)
+    if video:
+        return vision.smooth_crop(image, slot, SIZE), count, seen
     if count == 1:
         seen = vision.hide_bar(image, slot, seen)
     return vision.crop(image, slot, SIZE), count, seen
+
+
+def guess_in_video(brain, image, slot, seen, back):
+    """Like guess. Some versions of the game draw blocks a little bigger, so it tries two sizes."""
+    best = {}
+    for zoom in (1, 1.05):
+        edge = slot.size * (1 - zoom) / 2
+        picture = vision.smooth_crop(image, vision.Slot(slot.x + edge, slot.y + edge, slot.size * zoom), SIZE)
+        for name, difference in brain.guess(picture, seen, back, video=True):
+            best[name] = min(difference, best.get(name, 1e9))
+    return sorted(best.items(), key=lambda g: g[1])
+
+
+def line_up(brain, image, slots, back):
+    """Nudges the slots found in a video by parts of a pixel, to wherever the items match best."""
+    full = [s for s in slots if not vision.is_empty(image, s)]
+    some = [(s, look(image, s, video=True)[2]) for s in full[::max(1, len(full) // 8)][:8]]
+    if not some:
+        return slots
+
+    def moved(s, x, y):
+        return vision.Slot(s.x + x * s.size / 18, s.y + y * s.size / 18, s.size)
+
+    def difference(at):
+        return np.mean([brain.guess(vision.smooth_crop(image, moved(s, *at), SIZE), seen, back, top=1, video=True)[0][1] for s, seen in some])
+    best = min([(x, y) for x in (-0.3, 0, 0.3) for y in (-0.3, 0, 0.3)], key=difference)
+    return [moved(s, *best) for s in slots]
 
 
 def background(image, slots):

@@ -39,7 +39,7 @@
   <li>Countdown timer with a slider, from 1 minute to 8 hours, and a stopwatch. Show either or both</li>
   <li>Overlays push each other out of the way when you move or resize them</li>
   <li>Farm lists that track what you've gathered, stacks included</li>
-  <li>Snip a chest from a YouTube tutorial and a <a href="chest-reader">machine learning classifier</a> fills in the list</li>
+  <li>Snip a chest or written list from a YouTube tutorial and a <a href="chest-reader">machine learning classifier</a> fills in the list</li>
   <li>Spotify controls that show the current song</li>
   <li>Can show and hide itself when Minecraft opens and closes</li>
   <li>An original pixel font</li>

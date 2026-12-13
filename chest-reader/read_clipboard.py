@@ -5,6 +5,7 @@ The overlay's upload button runs this. Run it yourself with no options to just p
 """
 import argparse
 import os
+import subprocess
 from pathlib import Path
 
 
@@ -46,27 +47,57 @@ def read_copied():
     return found
 
 
+def written(image):
+    """A list written in the picture, such as "20 Beds" on screen in a video."""
+    from classifier import textpicture
+    try:
+        return textpicture.read(image)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):  # this PC has no text reader
+        return {}
+
+
 def read(picture):
     """Returns {item: count} with the same item in several slots added together."""
     from classifier import gamefiles, model, vision
     if not (gamefiles.ICONS / "digits.png").exists():
         raise Problem("run it first")  # run.py copies the item pictures
     image = vision.load(picture)
-    slots = vision.storage_only(vision.find_slots(image))
+    slots, video = vision.storage_only(vision.find_slots(image)), False
+    if not vision.tidy(slots):  # not straight from the game, so it might be a paused video
+        found = vision.find_video_slots(image)
+        if found and len(found) >= len(slots):
+            slots, video = found, True
+            image = vision.game_brightness(image, model.background(image, slots))
     if not slots:
-        raise Problem("no slots")
+        found = written(image)
+        if not found:
+            raise Problem("no items")
+        return found
     brain, back, totals, unsure = model.trained(), model.background(image, slots), {}, set()
+    if video:
+        slots = model.line_up(brain, image, slots, back)
+        where = vision.number_place(image, slots)
     for slot in slots:
         if vision.is_empty(image, slot):
             continue
-        picture, count, seen = model.look(image, slot)
-        guesses = brain.guess(picture, seen, back)
+        if video:
+            picture, count, seen = model.look(image, slot, True, where)
+            guesses = model.guess_in_video(brain, image, slot, seen, back)
+        else:
+            picture, count, seen = model.look(image, slot)
+            guesses = brain.guess(picture, seen, back)
         name, difference = guesses[0]
-        if difference > model.UNSURE or model.too_close(guesses):
+        if difference > (model.VIDEO_UNSURE if video else model.UNSURE) or model.too_close(guesses):
             unsure.add(name)
         totals[name] = totals.get(name, 0) + count
+    if len(unsure) * 2 >= len(totals):  # nothing, or mostly guesses, so those may not be slots at all
+        found = written(image)
+        if found:
+            return found
     if not totals:
         raise Problem("it's empty")
+    if len(unsure) == len(totals) and max(map(len, vision.blocks_of(slots))) < 3:
+        raise Problem("no items")  # a few things that look a bit like slots, but aren't
     return {name + "?" * (name in unsure): count for name, count in sorted(totals.items(), key=lambda kv: -kv[1])}
 
 

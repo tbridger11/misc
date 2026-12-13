@@ -64,8 +64,8 @@ def number(text):
     return int(text.replace(",", ""))
 
 
-def read_line(line, known):
-    """(name, count) or None if it doesn't look like an item."""
+def read_line(line, known, anything=False):
+    """(name, count) or None if it doesn't look like an item. With anything, "20 Villagers" counts too."""
     line = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", line)                  # notes in brackets
     line = re.sub(r"^[^\w]+", "", line).strip(" .;:-\u2013\u2014\t")  # bullets
     if not line or re.search(r"https?:|www\.|@|^\d{1,2}:\d\d", line):  # links and video chapters
@@ -82,6 +82,8 @@ def read_line(line, known):
             m = re.match(rf"(.+?)(?:\s*[:=\u2013\u2014-]\s*|\s+)x?\s*({NUMBER})\s*x?$", line, re.I)
             whole, rest, name = (0, number(m[2]), m[1]) if m else (0, 0, line)
     found = known.find(name) or (known.vague(name) if whole or rest else None)
+    if not found and anything and (whole or rest) and re.fullmatch(r"[A-Za-z][A-Za-z' -]{2,30}", name.strip()):
+        found = simple(name).capitalize()
     if not found:
         return None
     count = int(whole * (16 if SIXTEEN.search(found) else 64)) + rest

@@ -46,7 +46,7 @@ Drag an overlay to move it. Whatever it runs into moves out of its way, and an o
 - Click an item to tick it off. Right-click to delete it, then **undo** appears for 10 seconds.
 - Click **-** to fold the list. It saves itself and holds up to 60 items.
 - Click the arrow next to the name to switch farms or add a new one, up to 8. Right-click a farm twice to delete it.
-- With [Chest Reader](../../chest-reader) set up, a green arrow appears. Snip a chest, such as one in a YouTube farm tutorial, then click it. A machine learning classifier works out every item and amount and fills in the list. It can also read copied text, and can scan your own chest to fill in what you've got.
+- With [Chest Reader](../../chest-reader) set up, a green arrow appears. Snip a chest, such as one in a YouTube farm tutorial, then click it. A machine learning classifier works out every item and amount and fills in the list. It can also read a list written on screen in the video, or copied text, and can scan your own chest to fill in what you've got.
 - It also adds a **+** to things you can craft, which shows the total ingredients for however many you still need.
 
 <img src="images/crafting.png" alt="A redstone comparator opened up to show its ingredients, and the farm picker showing two farms" width="480">

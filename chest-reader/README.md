@@ -18,6 +18,8 @@ Reads a Minecraft (Bedrock) inventory or chest screenshot, or a written list of 
 
 The examples are pictures from your own copy of the game, real chest screenshots from an optional online dataset, and any slots you label yourself. It can learn an item from a single example, with no graphics card needed. In tests on ordinary Java Edition chests it had never seen, it named [99.8% of items correctly](#how-good-is-it) with the dataset added.
 
+It can also read a list written on screen, using the text reader that's built into Windows.
+
 Your screenshots stay on your computer.
 
 ## Why use it?
@@ -30,11 +32,18 @@ With Chest Reader:
 2. Click the green arrow on the Farm List overlay. Every item and amount becomes a list.
 3. Tick things off or count them up as you collect them, without leaving the game. Or snip your own chest and it fills in what you've got.
 
-If the materials are written in the video's description, copy that text instead and click the same arrow. Click **+** on an item to see what you need to craft it.
+If the video shows a written list instead, such as "20 Beds, 2 Chests", snip that. If it's in the description, copy the text. Then click the same arrow. Click **+** on an item to see what you need to craft it.
 
 You can keep a separate list for each farm, up to 8. It works on chests in your own game too.
 
-**For videos:** play it full screen in 1080p on a 1080p monitor, with the quality set as high as it goes. Smaller or stretched videos don't work yet, and neither do videos that use a texture pack. Check the list against the video before you start collecting, especially anything with a **?**.
+**For videos:**
+
+- Any size of video works, but full screen at the highest quality gives the best results. Look-alike blocks are the most likely to come out wrong.
+- Move the mouse away so the video controls don't cover anything. It can't read a line it can't see.
+- Written lists can have more than one column. Each line needs an amount, such as `20 Beds`, `x5 Hoppers` or `2 Stacks of Glass`. Very fancy lettering might not work.
+- Vague lines like "2 stacks of any of these" are left out, so add those yourself.
+- Videos that use a texture pack don't work.
+- Check the list against the video before you start collecting, especially anything with a **?**.
 
 ## Set it up
 
@@ -96,11 +105,15 @@ Tested on real Java Edition chests from the online dataset that it never learned
 | Item pictures from the game only | 82% | 84% |
 | With real examples as well | 99.8% | 99.3% |
 
-Finding the slots and reading the numbers was right every time across 140 screenshots. On the first real Bedrock screenshot it got all 20 items right, but it was fixed using that same screenshot, so label a few more to get a fair score.
+Finding the slots and reading the numbers was right every time across 140 screenshots.
+
+Videos are harder. I took 40 more test chests, mostly look-alike blocks, then resized, brightened and compressed them like a video. It found all 40 chests, read 99.4% of the numbers and named 81% of the items correctly. It adds a **?** to most of the ones it gets wrong, but not all of them.
+
+On the first real Bedrock screenshot it got all 20 items right, but it was fixed using that same screenshot, so label a few more to get a fair score.
 
 ## Good screenshots
 
-- Use full-size screenshots, not shrunk or zoomed ones.
+- Use full-size screenshots when you can. Shrunk, zoomed and video ones work, but aren't as accurate.
 - Use Minecraft's normal textures and the Classic UI.
 - Keep the mouse off the items, as the name box covers them.
 - In a chest, your own inventory is counted too. Snip just the chest if you don't want that, especially for a list of what you need.
@@ -112,6 +125,8 @@ Finding the slots and reading the numbers was right every time across 140 screen
 | `run.py` | Opens the window to paste, label, train and test |
 | `read_clipboard.py` | Reads the copied screenshot or text for the overlay |
 | `classifier/textlist.py` | Reads written lists |
+| `classifier/textpicture.py` | Finds written lists in a picture, such as one on screen in a video |
+| `classifier/ocr.ps1` | Gets the words out of a picture with the text reader built into Windows |
 | `classifier/recipes.py` | Gets the crafting recipes from your Minecraft install |
 | `classifier/gamefiles.py` | Gets the item pictures from your Minecraft install |
 | `classifier/vision.py` | Finds the slots and reads the numbers |

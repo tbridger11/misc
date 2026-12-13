@@ -730,6 +730,10 @@ function render()
     local allDone = #items > 0 and done == #items
     set('MeterTitle', 'Text', title ~= '' and title or 'new list')
     set('MeterTitle', 'FontColor', allDone and amber or green)
+    local long = #title > 8      -- smaller writing, so longer names fit
+    set('MeterTitle', 'FontSize', long and 9 or 12)
+    set('MeterTitle', 'AntiAlias', long and 1 or 0)
+    set('MeterTitle', 'Y', long and 8 or 6)
     set('MeterFold', 'Text', collapsed and '+' or '-')
     set('MeterBar', 'W', needSum > 0 and math.floor(132 * gotSum / needSum + 0.5) or 0)
 

@@ -17,7 +17,7 @@ A timer and stopwatch, a farm shopping list and Spotify controls that sit on top
 
 In game, press Esc or open chat to free your mouse, then click the overlays.
 
-To update, install the new version over the old one. Your farm lists, timers and most settings are kept. If you changed the Watcher's settings, set those again.
+To update, install the new version over the old one. Your farm lists, timers and settings are kept.
 
 ## Move them around
 
@@ -26,6 +26,25 @@ Drag an overlay to move it. Whatever it runs into moves out of its way, and an o
 <p align="center"><img src="images/push.gif" alt="Dragging the timer pushes the farm list out of the way, then dragging the farm list pushes the timer" width="600"></p>
 
 <p align="center"><sub>Custom-made background, not Mojang's artwork.</sub></p>
+
+## Settings
+
+<img src="images/settings.png" alt="The settings panel, with tick boxes, a background slider and six colours" width="291">
+
+Click the cog on any overlay to open the settings. Changes apply to all of them straight away.
+
+| Setting | What it does |
+| :-- | :-- |
+| timer, farm list, music | Turns each overlay on or off. One has to stay on |
+| background | Makes the background more or less see-through |
+| colour | Changes the main colour |
+| alarm sound | Plays a sound when the countdown ends |
+| lock in place | Stops you dragging the overlays by accident |
+| only in game | Shows the overlays only while Minecraft is open |
+| hide for discord | Fades them out while Discord's in-game overlay is showing something. Needs **only in game** |
+| java edition | Looks for Java Edition instead of Bedrock. Needs **only in game** |
+| reset places | Moves the overlays back to the top left |
+| defaults | Puts back the colour, background, alarm, lock and Discord settings |
 
 ## How to use
 
@@ -62,17 +81,17 @@ Drag an overlay to move it. Whatever it runs into moves out of its way, and an o
 
 ## Only show them with Minecraft
 
-This is optional and off to begin with. Open Rainmeter's **Manage** window, choose **Blocky Overlays > Watcher > GameWatcher.ini** and click **Load**. The overlays then show when Minecraft opens and hide when it closes. Running timers keep counting while hidden.
+This is optional and off to begin with. Click the cog on any overlay and tick **only in game**. The overlays then show when Minecraft opens and hide when it closes. Running timers keep counting while hidden.
 
-It also fades the overlays out while Discord's in-game overlay is showing something, such as a message, then fades them back in. If Discord stays on screen, they come back after 15 seconds. Set `HideForDiscord` to 0 in that file to turn this off.
+It also fades the overlays out while Discord's in-game overlay is showing something, such as a message, then fades them back in. If Discord stays on screen, they come back after 15 seconds. Untick **hide for discord** to turn this off.
 
 To switch overlays on and off without menus, try [Overlay Hub](../overlay-hub).
 
-It looks for Bedrock Edition. For Java Edition, change `Game` to `javaw.exe` in that file, then refresh it. Other Java apps can set that off too.
+It looks for Bedrock Edition. For Java Edition, tick **java edition**. Other Java apps can set that off too.
 
 ## Change how it looks
 
-Right-click an overlay and choose **Edit skin**. The colours and the background (`Solid`, from 0 to 255) are under `[Variables]`. Save, then right-click and choose **Refresh skin**.
+The cog covers the main colour and background. To use your own colours, right-click an overlay and choose **Edit skin**. They're under `[Variables]`. Save, then right-click and choose **Refresh skin**.
 
 ## Files
 

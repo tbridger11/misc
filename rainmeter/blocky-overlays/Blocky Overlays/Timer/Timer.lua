@@ -144,7 +144,7 @@ function Update()
         if remaining == 0 then
             state = 'done'
             save()
-            SKIN:Bang('Play', SKIN:GetVariable('Sound'))
+            if SKIN:GetVariable('Beep') ~= '0' then SKIN:Bang('Play', SKIN:GetVariable('Sound')) end
         end
     end
 

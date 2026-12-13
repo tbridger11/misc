@@ -19,7 +19,7 @@ local function checkSongs(open)
     SKIN:Bang(open and '!EnableMeasure' or '!DisableMeasure', 'MeasureTick', SKIN:GetVariable('Music'))
 end
 
-local function startDiscordWatch()
+local function startDiscordWatch()      -- does nothing if it's already watching
     if SKIN:GetVariable('HideForDiscord') ~= '1' then return end
     SKIN:Bang('["' .. SKIN:MakePathAbsolute('discordwatch.exe') .. '" "' .. SKIN:GetVariable('Game') .. '" "' .. SKIN:GetVariable('CURRENTCONFIG') .. '"]')
 end
@@ -27,7 +27,7 @@ end
 -- discordwatch.exe calls this when Discord's in-game overlay appears and disappears
 function Discord(showing)
     if not wasOpen then return end
-    if showing then
+    if showing and SKIN:GetVariable('HideForDiscord') == '1' then
         hiddenUntil = os.time() + LONGEST
         all('!HideFade')
     elseif hiddenUntil then
@@ -35,6 +35,14 @@ function Discord(showing)
         all('!ShowFade')
     end
 end
+
+-- The settings panel calls these two
+function DiscordChanged()
+    if not wasOpen then return end
+    if SKIN:GetVariable('HideForDiscord') == '1' then startDiscordWatch() else Discord(false) end
+end
+
+function Again() ticks = 0 end      -- an overlay was just turned on, so check whether it should be showing
 
 function Update()
     local open = SKIN:GetMeasure('MeasureGame'):GetValue() == 1
@@ -44,6 +52,7 @@ function Update()
         hiddenUntil = nil
         all(open and '!ShowFade' or '!HideFade')
         checkSongs(open)
+        if not open then SKIN:Bang('!DeactivateConfig', SKIN:GetVariable('Settings')) end
     elseif ticks <= 5 and not hiddenUntil then
         -- Repeat for the first few seconds, as other overlays may still be loading
         all(open and '!Show' or '!Hide')

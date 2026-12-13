@@ -11,7 +11,7 @@ $start = (Get-Process -Id $parent -ErrorAction SilentlyContinue).StartTime
 $files = Get-ChildItem $Skins -Recurse -File -Filter *.ini -ErrorAction SilentlyContinue | Where-Object { $_.FullName.Substring($Skins.Length) -notmatch '(^|\\)@' -and $_.DirectoryName.Length -gt $Skins.Length }
 foreach ($group in $files | Group-Object DirectoryName | Sort-Object Name) {
     $config = $group.Name.Substring($Skins.Length)
-    if ($config -eq $Me -or $config -match '(^|\\)Load All$') { continue }
+    if ($config -eq $Me -or $config -match '(^|\\)Load All$|^Blocky( Overlays\\)?Settings$') { continue }
     $names = @($group.Group | Sort-Object Name | ForEach-Object Name)
     $watcher = $names | Where-Object { $_ -in 'GameWatcher.ini', 'MinecraftWatcher.ini' } | Select-Object -First 1    # the second is its old name
     if ($watcher) {

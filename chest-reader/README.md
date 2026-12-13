@@ -6,9 +6,9 @@ A machine learning inventory classifier for Minecraft.
 
 Reads a Minecraft (Bedrock) inventory or chest screenshot, or a written list of materials, and works out what's in it, then sends the list to the [Farm List overlay](https://github.com/tbridger11/misc/tree/main/rainmeter/blocky-overlays).
 
-<p align="center"><img src="https://raw.githubusercontent.com/tbridger11/misc/main/rainmeter/blocky-overlays/images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/tbridger11/misc/main/rainmeter/blocky-overlays/images/demo.gif" alt="Snipping a written materials list from an iron farm video, which fills in the farm list. The cog then changes the colour, and snipping an inventory ticks off what you've already got" width="720"></p>
 
-<p align="center"><sub>The blocky world, chest and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork. The video and classifier panel are drawn to show what's happening, as it normally runs without a window.</sub></p>
+<p align="center"><sub>The blocky world, inventory and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork. The video, text reader and classifier panels are drawn to show what's happening, as it normally runs without a window.</sub></p>
 
 ## How it works
 

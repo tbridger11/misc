@@ -4,9 +4,9 @@
 
 A timer and stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
 
-<p align="center"><img src="images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></p>
+<p align="center"><img src="images/demo.gif" alt="Snipping a written materials list from an iron farm video, which fills in the farm list. The cog then changes the colour, and snipping an inventory ticks off what you've already got" width="720"></p>
 
-<p align="center"><sub>The blocky world, chest and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork. The overlays are real. The video and classifier panel are drawn to show what's happening, as the classifier normally runs without a window.</sub></p>
+<p align="center"><sub>The blocky world, inventory and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork. The overlays are real. The video, text reader and classifier panels are drawn to show what's happening, as Chest Reader normally runs without a window.</sub></p>
 
 ## Install
 

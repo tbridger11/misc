@@ -28,10 +28,10 @@
 ## Featured quest
 
 <p align="center">
-  <a href="rainmeter/blocky-overlays"><img src="rainmeter/blocky-overlays/images/demo.gif" alt="Snipping a chest from a farm tutorial video. The classifier names each item and fills in the farm list, then items are counted and ticked off" width="720"></a>
+  <a href="rainmeter/blocky-overlays"><img src="rainmeter/blocky-overlays/images/demo.gif" alt="Snipping a written materials list from an iron farm video, which fills in the farm list. The cog then changes the colour, and snipping an inventory ticks off what you've already got" width="720"></a>
 </p>
 
-<p align="center"><sub>The blocky world, chest and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork.</sub></p>
+<p align="center"><sub>The blocky world, inventory and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork.</sub></p>
 
 <h3><a href="rainmeter/blocky-overlays">Blocky Overlays</a></h3>
 <p>I wanted to see how long I'd been playing and what I still needed for my iron farm without leaving the game.</p>
@@ -42,6 +42,7 @@
   <li>Snip a chest or written list from a YouTube tutorial and a <a href="chest-reader">machine learning classifier</a> fills in the list</li>
   <li>Spotify controls that show the current song</li>
   <li>Can show and hide itself when Minecraft opens and closes</li>
+  <li>A settings cog for the colour, background, lock and more</li>
   <li>An original pixel font</li>
 </ul>
 <p><a href="rainmeter/blocky-overlays#install"><b>Install it</b></a> (Windows only)</p>

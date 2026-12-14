@@ -2,7 +2,7 @@
 
 > **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**
 
-A timer and stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
+A timer and stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style, plus a play time counter for any game. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
 
 <p align="center"><img src="images/demo.gif" alt="Snipping a written materials list from an iron farm video, which fills in the farm list. The cog then changes the colour, and snipping an inventory ticks off what you've already got" width="720"></p>
 
@@ -79,6 +79,16 @@ Click the cog on any overlay to open the settings. Changes apply to all of them 
 - It shows the artist and song playing in Spotify, checked every 3 seconds.
 - The buttons go back, play or pause, and skip. The middle one shows pause while Spotify is playing. They press your keyboard's media keys, so they control whatever app Windows is currently using for media.
 
+**Play time**
+
+A small timer that shows while any game is open and says how long it has been open. Clicks go straight through it.
+
+- It's separate from the others, so turn it on yourself: in Rainmeter's **Manage** window, choose **Blocky Overlays > Play Time > PlayTime.ini** and click **Load**. After that it opens with Rainmeter.
+- It finds games from Steam, Epic, Xbox, Riot, GOG, EA and Ubisoft, games that Windows' Game Bar knows, and Minecraft. If it misses one, add its `.exe` name to `Games` in `PlayTime.ini`. To leave a program out, add it to `Ignore`.
+- `Monitor`, `Side` and `Down` in the same file choose where it sits. It copies its colour and background from the timer.
+- True full-screen games cover overlays. Use borderless, or put it on your second monitor.
+- If it disappears when a game starts, untick full-screen games in **Manage > Game mode**.
+
 ## Only show them with Minecraft
 
 This is optional and off to begin with. Click the cog on any overlay and tick **only in game**. The overlays then show when Minecraft opens and hide when it closes. Running timers keep counting while hidden.
@@ -97,7 +107,7 @@ The cog covers the main colour and background. To use your own colours, right-cl
 
 - `Blocky-Overlays.rmskin`: the installer
 - `Blocky Overlays/`: the source, as Rainmeter `.ini` files and Lua scripts
-- `.exe` files: three small helpers for things Rainmeter can't do by itself. `mediakey.exe` presses a media key, `nowplaying.exe` asks Windows for the current Spotify song, and `discordwatch.exe` checks whether Discord's overlay window is visible. It can't see your messages. None of them go online. Their full source is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you.
+- `.exe` files: four small helpers for things Rainmeter can't do by itself. `mediakey.exe` presses a media key, `nowplaying.exe` asks Windows for the current Spotify song, and `discordwatch.exe` checks whether Discord's overlay window is visible. It can't see your messages. `gamewatch.exe` checks which programs with a window are installed where games go, and when they were started. It asks Windows for the lowest level of access and never reads a game's memory. No overlay can promise how every anti-cheat will treat it. None of them go online. Their full source is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you.
 - `Blocky Overlays/@Resources/Fonts/`: the original pixel fonts made for this project
 
 ## Licence

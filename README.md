@@ -20,7 +20,7 @@
 
 | Quest | What it is | Built with | Status |
 | :-- | :-- | :-- | :-- |
-| **[Blocky Overlays](rainmeter/blocky-overlays)** | Timer and stopwatch, farm shopping list and Spotify controls that sit on top of Minecraft | Rainmeter, Lua, C# | ✅ Complete |
+| **[Blocky Overlays](rainmeter/blocky-overlays)** | Timer and stopwatch, farm shopping list and Spotify controls that sit on top of Minecraft, plus a play time timer for any game | Rainmeter, Lua, C# | ✅ Complete |
 | **[Overlay Hub](rainmeter/overlay-hub)** | Control panel for turning Rainmeter overlays on and off, with profiles | Rainmeter, Lua, PowerShell | ✅ Complete |
 | **[Chest Reader](chest-reader)** | Machine learning classifier that names every item in a Minecraft chest screenshot and fills in the farm list | Python, OpenCV | 🚧 In progress |
 | *Next quest* | Not decided yet | | 🔒 Locked |
@@ -41,6 +41,7 @@
   <li>Farm lists that track what you've gathered, stacks included</li>
   <li>Snip a chest or written list from a YouTube tutorial and a <a href="chest-reader">machine learning classifier</a> fills in the list</li>
   <li>Spotify controls that show the current song</li>
+  <li><b>New:</b> a play time timer that appears when you open any game and shows how long it's been open</li>
   <li>Can show and hide itself when Minecraft opens and closes</li>
   <li>A settings cog for the colour, background, lock and more</li>
   <li>An original pixel font</li>

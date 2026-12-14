@@ -4,7 +4,7 @@ Desktop overlays I've made for [Rainmeter](https://www.rainmeter.net), a free Wi
 
 | Project | What it does | Download |
 | :-- | :-- | :-- |
-| **[Blocky Overlays](blocky-overlays)** | Timer and stopwatch, farm lists and Spotify controls that sit on top of Minecraft | [Blocky-Overlays.rmskin](blocky-overlays/Blocky-Overlays.rmskin) |
+| **[Blocky Overlays](blocky-overlays)** | Timer and stopwatch, farm lists and Spotify controls that sit on top of Minecraft, plus a play time timer for any game | [Blocky-Overlays.rmskin](blocky-overlays/Blocky-Overlays.rmskin) |
 | **[Overlay Hub](overlay-hub)** | Control panel for turning any Rainmeter overlay on and off, with profiles | [Overlay-Hub.rmskin](overlay-hub/Overlay-Hub.rmskin) |
 
 They work on their own or together. To install one, open its page, download the `.rmskin` file and double-click it.

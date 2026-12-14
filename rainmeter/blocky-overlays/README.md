@@ -83,6 +83,8 @@ Click the cog on any overlay to open the settings. Changes apply to all of them 
 
 A small timer that shows while any game is open and says how long it has been open. Clicks go straight through it.
 
+<img src="images/play-time.png" alt="The play time timer in the top left corner of the screen, showing 1 hour, 23 minutes and 47 seconds" width="320">
+
 - It's separate from the others, so turn it on yourself: in Rainmeter's **Manage** window, choose **Blocky Overlays > Play Time > PlayTime.ini** and click **Load**. After that it opens with Rainmeter.
 - It finds games from Steam, Epic, Xbox, Riot, GOG, EA and Ubisoft, games that Windows' Game Bar knows, and Minecraft. If it misses one, add its `.exe` name to `Games` in `PlayTime.ini`. To leave a program out, add it to `Ignore`.
 - `Monitor`, `Side` and `Down` in the same file choose where it sits. It copies its colour and background from the timer.

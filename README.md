@@ -25,6 +25,7 @@
 | **[Overlay Hub](rainmeter/overlay-hub)** | Control panel for turning Rainmeter overlays on and off, with profiles | Rainmeter, Lua, PowerShell | ✅ Complete |
 | **[Chest Reader](chest-reader)** | Machine learning classifier that names every item in a Minecraft chest screenshot and fills in the farm list | Python, OpenCV | 🚧 In progress |
 | **Year in Orbit** | A 3D, mathematically-accurate solar system visualizer that scrubs through time like a timeline — doubles as a personal "year wrapped," pulling from GitHub, calendar and other sources, with a small local LLM writing day-by-day summaries (all running locally for privacy) | Three.js, local LLM | 💡 Idea |
+| **Year in Orbit** | 3D solar system that doubles as a personal year wrapped: scrub through 2026 on Earth's real orbit, with your days as bars around it | JavaScript, Kepler orbit maths | 🚧 Work in progress (private for now) |
 | *Next quest* | Not decided yet | | 🔒 Locked |
 
 ## Featured quest
@@ -49,6 +50,23 @@
   <li>An original pixel font</li>
 </ul>
 <p><a href="rainmeter/blocky-overlays#install"><b>Install it</b></a> (Windows only)</p>
+
+## In the works
+
+<p align="center">
+  <img src="images/year-in-orbit.jpg" alt="Year in Orbit prototype: the view from behind Earth looking at the Sun, with a card beside Earth showing the date, moon phase, daylight and a space history fact" width="520">
+</p>
+
+<p align="center"><sub>🚧 Work in progress. An early prototype of Year in Orbit.</sub></p>
+
+<p><b>Year in Orbit</b> is a 3D solar system and a personal "year wrapped" in one.</p>
+<ul>
+  <li>Planets placed from NASA JPL orbit data, with the real 2026 equinoxes and solstices</li>
+  <li>Sun, Earth and Moon at true sizes relative to each other, lit from the Sun's real direction</li>
+  <li>One thin bar per day around the orbit, taller on busier days, filled from a calendar file</li>
+  <li>A daily fact card: space history from the same date and facts worked out from the orbit</li>
+</ul>
+<p>Coming next: GitHub activity, narration from a local AI model, and a move to Three.js.</p>
 
 ## How this repo works
 

@@ -1,3 +1,4 @@
+
 <p align="center">
   <img src="images/banner.svg" alt="Toby's side quests: random projects and small builds" width="100%">
 </p>
@@ -23,6 +24,7 @@
 | **[Blocky Overlays](rainmeter/blocky-overlays)** | Timer and stopwatch, farm shopping list and Spotify controls that sit on top of Minecraft, plus a play time timer for any game | Rainmeter, Lua, C# | ✅ Complete |
 | **[Overlay Hub](rainmeter/overlay-hub)** | Control panel for turning Rainmeter overlays on and off, with profiles | Rainmeter, Lua, PowerShell | ✅ Complete |
 | **[Chest Reader](chest-reader)** | Machine learning classifier that names every item in a Minecraft chest screenshot and fills in the farm list | Python, OpenCV | 🚧 In progress |
+| **Year in Orbit** | A 3D, mathematically-accurate solar system visualizer that scrubs through time like a timeline — doubles as a personal "year wrapped," pulling from GitHub, calendar and other sources, with a small local LLM writing day-by-day summaries (all running locally for privacy) | Three.js, local LLM | 💡 Idea |
 | *Next quest* | Not decided yet | | 🔒 Locked |
 
 ## Featured quest

@@ -1,6 +1,7 @@
 // Source for gamewatch.exe. Tells the Play Time overlay when a game is open and when it was started.
-// It looks at which programs have a window, and where they are installed. It never opens a game's memory,
-// reads your screen or keys, or goes online. All it sends to Rainmeter is a time and true or false.
+// It looks at which programs have a window, where they are installed and which monitor the game is on. It never opens a game's memory,
+// reads your screen or keys, or goes online. All it sends to Rainmeter is a time, true or false
+// and the corner of that monitor.
 // It closes itself when the overlay or Rainmeter closes.
 // Use: gamewatch.exe <skin file> <skin config> [extra games] [programs to ignore]
 // Build: csc /target:winexe /optimize gamewatch.cs
@@ -17,6 +18,10 @@ static class GameWatch
 {
     [StructLayout(LayoutKind.Sequential)]
     struct CopyData { public IntPtr Kind; public int Size; public IntPtr Text; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Box { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Monitor { public int Size; public Box All, Work; public uint Flags; }
     delegate bool EachWindow(IntPtr window, IntPtr extra);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -33,6 +38,12 @@ static class GameWatch
     static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
     [DllImport("user32.dll")]
     static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr w, ref CopyData data, uint flags, uint timeout, out IntPtr result);
+    [DllImport("user32.dll")]
+    static extern IntPtr MonitorFromWindow(IntPtr window, uint otherwise);
+    [DllImport("user32.dll")]
+    static extern bool GetMonitorInfo(IntPtr monitor, ref Monitor info);
+    [DllImport("user32.dll")]
+    static extern bool SetProcessDPIAware();
     [DllImport("kernel32.dll")]
     static extern IntPtr OpenProcess(uint access, bool inherit, uint process);
     [DllImport("kernel32.dll")]
@@ -52,7 +63,7 @@ static class GameWatch
         @"\steamapps\common\steamvr\", @"\epic games\launcher\", @"\epic games\epic online services\",
         @"\riot games\riot client\", "crashhandler", "crashreport", "crashpad", "launcher", "easyanticheat" };
 
-    sealed class Game { public uint Process; public long Started; public bool Minecraft; }
+    sealed class Game { public uint Process; public long Started; public bool Minecraft; public IntPtr Window; }
 
     static string[] extra, ignore;
     static HashSet<string> known = new HashSet<string>();
@@ -124,7 +135,7 @@ static class GameWatch
             uint process;
             GetWindowThreadProcessId(window, out process);
             var game = Look(process, title.ToString());
-            if (game != null && (found == null || game.Started < found.Started)) found = game;
+            if (game != null && (found == null || game.Started < found.Started)) { found = game; game.Window = window; }
             return true;
         }, IntPtr.Zero);
         return found;
@@ -145,6 +156,14 @@ static class GameWatch
         return rainmeter;
     }
 
+    // The corner of the monitor the game is on, as "x,y"
+    static string Corner(IntPtr window)
+    {
+        var info = new Monitor { Size = Marshal.SizeOf(typeof(Monitor)) };
+        GetMonitorInfo(MonitorFromWindow(window, 1), ref info);    // 1 = the main one if it isn't on any
+        return info.All.Left + "," + info.All.Top;
+    }
+
     // Rainmeter's documented way for other programs to send it commands
     static void Send(IntPtr rainmeter, string command)
     {
@@ -157,6 +176,7 @@ static class GameWatch
     static void Main(string[] args)
     {
         if (args.Length < 2) return;
+        SetProcessDPIAware();    // so monitor corners match Rainmeter's
         extra = Names(args.Length > 2 ? args[2] : "");
         ignore = Names(args.Length > 3 ? args[3] : "");
         bool first;
@@ -172,7 +192,7 @@ static class GameWatch
                 if (i % 15 == 0) ReadKnown();
                 var game = loaded ? Find() : null;
                 if (game != null)
-                    Send(rainmeter, "!CommandMeasure MeasurePlay \"Playing(" + game.Started + "," + (game.Minecraft ? "true" : "false") + ")\" \"" + args[1] + "\"");
+                    Send(rainmeter, "!CommandMeasure MeasurePlay \"Playing(" + game.Started + "," + (game.Minecraft ? "true" : "false") + "," + Corner(game.Window) + ")\" \"" + args[1] + "\"");
                 Thread.Sleep(2000);
             }
         }

@@ -22,11 +22,13 @@ function Initialize()
         end
         f:close()
     end
-    local week, before, games, dates = {}, 0, {}, {}
+    local week, before, games, apps, dates = {}, 0, {}, {}, {}
     for back = 0, 13 do dates[os.date('%Y-%m-%d', os.time() + shift - back * 86400)] = back end
     f = io.open(SKIN:GetVariable('SETTINGSPATH') .. 'MrSimmerby-days.txt', 'r')
     if f then
         for line in f:lines() do
+            local on, app, open = line:match('^A\t([%d-]+)\t([^\t]+)\t(%d+)$')
+            if on and dates[on] and dates[on] < 7 then apps[app] = (apps[app] or 0) + tonumber(open) end
             local date, name, seconds = line:match('^G\t([%d-]+)\t([^\t]+)\t(%d+)$')
             local back = date and dates[date]
             if back and back < 7 then
@@ -52,12 +54,38 @@ function Initialize()
         set('Bar' .. i, 'Y', tostring(150 - h))
         set('Bar' .. i, 'H', tostring(h))
         set('Bar' .. i, 'SolidColor', colour or '110,230,90')
+        set('Underline', 'SolidColor', colour or '110,230,90')
         set('Day' .. i, 'Text', os.date('%a', os.time() + shift - back * 86400))
     end
     for i = 1, 3 do
         set('Game' .. i, 'Text', list[i] and list[i][1] or '')
         set('Time' .. i, 'Text', list[i] and length(list[i][2]) or '')
     end
+
+    -- AI apps in one column and code editors in the other, longest open first
+    local AI = { Claude = true, ChatGPT = true, Copilot = true, Gemini = true }
+    local ai, code = {}, {}
+    for name, seconds in pairs(apps) do
+        local column = AI[name] and ai or code
+        column[#column + 1] = { name, seconds }
+    end
+    for kind, column in pairs({ Ai = ai, Code = code }) do
+        table.sort(column, function(a, b) return a[2] > b[2] end)
+        for i = 1, 3 do
+            set(kind .. i, 'Text', column[i] and column[i][1] or (i == 1 and 'nothing yet' or ''))
+            set(kind .. 'Time' .. i, 'Text', column[i] and length(column[i][2]) or '')
+        end
+    end
+end
+
+-- The two small tabs
+function Tab(which)
+    ticks = math.min(ticks, 1)      -- looking at it gives you more time
+    for _, group in ipairs({ 'Games', 'Apps' }) do SKIN:Bang(group == which and '!ShowMeterGroup' or '!HideMeterGroup', group) end
+    set('Underline', 'X', which == 'Games' and '174' or '222')
+    set('Underline', 'W', which == 'Games' and '36' or '52')
+    SKIN:Bang('!UpdateMeter', '*')
+    SKIN:Bang('!Redraw')
 end
 
 local function place()

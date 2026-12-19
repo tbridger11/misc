@@ -1,4 +1,5 @@
--- Keeps count of how long the PC has been on today and how long each game has been played, both only on this PC
+-- Keeps count of how long the PC has been on today and how long each game has been played and
+-- each AI app and code editor has been open, both only on this PC
 -- in MrSimmerby-days.txt. Asks Mr Simmerby for a break reminder, and shows the Sunday evening summary.
 
 local KEEP = 15        -- days of history
@@ -13,11 +14,13 @@ function Initialize()
     shift = number('ClockShift', 0)      -- only the tests set this, to pretend it's Sunday
     file = SKIN:GetVariable('SETTINGSPATH') .. 'MrSimmerby-days.txt'
     days, shown, last, saved, launched = {}, '', os.time(), os.time(), 0
+    open, openAt = {}, 0
     local f = io.open(file, 'r')
     if not f then return end
     for line in f:lines() do
         local kind, date, a, b = line:match('^(%a)\t([%d-]+)\t?([^\t]*)\t?([^\t]*)$')
         if kind == 'U' then days[date] = days[date] or { games = {} } days[date].up, days[date].break_at = tonumber(a) or 0, tonumber(b) or 0
+        elseif kind == 'A' then days[date] = days[date] or { games = {} } days[date].apps = days[date].apps or {} days[date].apps[a] = tonumber(b) or 0
         elseif kind == 'G' then days[date] = days[date] or { games = {} } days[date].games[a] = tonumber(b) or 0
         elseif kind == 'S' then shown = date end
     end
@@ -31,6 +34,7 @@ local function save()
     for date, d in pairs(days) do
         if date >= oldest then
             f:write(table.concat({ 'U', date, math.floor(d.up or 0), math.floor(d.break_at or 0) }, '\t'), '\n')
+            for name, seconds in pairs(d.apps or {}) do f:write(table.concat({ 'A', date, name, math.floor(seconds) }, '\t'), '\n') end
             for name, seconds in pairs(d.games) do f:write(table.concat({ 'G', date, name, math.floor(seconds) }, '\t'), '\n') end
         end
     end
@@ -70,6 +74,12 @@ local function remind(up)
     return true
 end
 
+-- gamewatch.exe calls this every 2 seconds while AI apps or code editors are open, with their names
+function Apps(list)
+    open, openAt = {}, os.time()
+    for name in list:gmatch('[^|]+') do open[#open + 1] = name end
+end
+
 -- gamewatch.exe calls this every 2 seconds while a launcher's window is open
 function Launcher()
     local now = os.time()
@@ -97,6 +107,10 @@ function Update()
     if SKIN:GetMeasure('MeasurePlay'):GetValue() > 0 then
         local name = SKIN:GetVariable('GameName', 'A game')
         d.games[name] = (d.games[name] or 0) + step
+    end
+    if now - openAt <= 6 and SKIN:GetVariable('Apps', '1') == '1' then
+        d.apps = d.apps or {}
+        for _, name in ipairs(open) do d.apps[name] = (d.apps[name] or 0) + step end
     end
     local every = number('BreakEvery', 120) * 60
     if SKIN:GetVariable('Breaks') == '1' and every >= 20 and d.up >= (d.break_at or 0) + every then

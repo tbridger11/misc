@@ -46,7 +46,7 @@ end
 
 local function render()
     local function set(key, text) SKIN:Bang('!SetOption', 'Value' .. key, 'Text', text) end
-    for _, key in ipairs({ 'Visits', 'Breaks', 'Recap' }) do set(key, read(key, '1') == '1' and 'on' or 'off') end
+    for _, key in ipairs({ 'Visits', 'Breaks', 'Recap', 'Apps' }) do set(key, read(key, '1') == '1' and 'on' or 'off') end
     set('First', time(tonumber(read('FirstVisit')) or 120))
     set('Every', time(tonumber(read('BreakEvery')) or 120))
     local screen = read('VisitorScreen', '')

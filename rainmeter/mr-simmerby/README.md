@@ -39,7 +39,7 @@ After your PC has been on for 2 hours in a day, he brings a mug and asks if you'
 
 ## Sunday recap
 
-After 5pm on a Sunday, the first time you open a game launcher (such as Steam or Epic) shows your week: time per day, your top three games and how it compares with last week. Click it to close it.
+After 5pm on a Sunday, the first time you open a game launcher (such as Steam or Epic) shows your week: time per day, your top three games and how it compares with last week. A second small tab, **AI + code**, shows how long AI apps (Claude, ChatGPT, Copilot, Gemini) and code editors (VS Code, Visual Studio, Cursor, JetBrains and more) were open. Open isn't the same as in use. On a website, an AI only counts while its tab is the one showing. Close the recap with **x**, or turn the counting off with **count AI and code** in the settings.
 
 <img src="images/weekly.png" alt="The weekly recap with a bar for each day and the top three games, using made-up data" width="480">
 
@@ -63,9 +63,9 @@ If two holidays fall together, he picks either one. The dates that move are list
 
 ## What it looks at, and what it keeps
 
-- `gamewatch.exe` checks which programs with a window are installed where games go, when they were started, which monitor the game is on, the game's folder name and whether a launcher window is open. It asks Windows for the lowest level of access and never reads a game's memory, your screen or your keys.
+- `gamewatch.exe` checks which programs with a window are installed where games go, when they were started, which monitor the game is on, the game's folder name whether a launcher window is open, and which AI apps and code editors are open. It compares a browser's window title with the AI names, then throws the title away. It asks Windows for the lowest level of access and never reads a game's memory, your screen or your keys.
 - `shoo.exe` only runs while he's on the screen. It listens for the one shortcut that sends him away, and makes sure clicks go through him during games. While no game is open it also tells him where the mouse pointer is over him, so you can play with him. It never reads mouse buttons or keys.
-- Game names and times are saved only on your PC, in `MrSimmerby-days.txt` in Rainmeter's settings folder, for about two weeks.
+- Game and app names and times are saved only on your PC, in `MrSimmerby-days.txt` in Rainmeter's settings folder, for about two weeks.
 - Nothing goes online. The source of both helpers is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you. No overlay can promise how every anti-cheat will treat it.
 - While he's waiting he used under 0.05% of the CPU on a 12-thread PC, and about 2 to 4% while on the screen.
 

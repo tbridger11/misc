@@ -1,8 +1,9 @@
 // Source for gamewatch.exe. Tells Mr Simmerby when a game is open and when it was started.
 // It looks at which programs have a window, where they are installed, which monitor the game is on and
-// whether a game launcher's window is open. It never opens a game's memory,
+// whether a game launcher's window is open, and which AI apps and code editors are open. It never opens a game's memory,
 // reads your screen or keys, or goes online. All it sends to Rainmeter is a time, true or false,
-// the corner of that monitor and the game's name (its install folder), for the weekly summary.
+// the corner of that monitor and the game's name (its install folder) and names from the fixed lists below, for the weekly summary. A browser's
+// window title is only compared with those names, to spot an AI site, and is never kept or sent.
 // It closes itself when the Watch skin or Rainmeter closes.
 // Use: gamewatch.exe <skin file> <skin config> [extra games] [programs to ignore]
 // Build: csc /target:winexe /optimize gamewatch.cs
@@ -75,6 +76,30 @@ static class GameWatch
         "galaxyclient.exe", "eadesktop.exe", "upc.exe", "ubisoftconnect.exe", "battle.net.exe", "xboxpcapp.exe" };
     static bool launcher;
 
+    // AI apps and code editors, counted for the weekly summary. Only these names are ever sent
+    static readonly Dictionary<string, string> Apps = new Dictionary<string, string> {
+        { "claude.exe", "Claude" }, { "chatgpt.exe", "ChatGPT" }, { "copilot.exe", "Copilot" }, { "mscopilot.exe", "Copilot" }, { "gemini.exe", "Gemini" },
+        { "code.exe", "VS Code" }, { "code - insiders.exe", "VS Code" }, { "devenv.exe", "Visual Studio" }, { "cursor.exe", "Cursor" },
+        { "windsurf.exe", "Windsurf" }, { "zed.exe", "Zed" }, { "idea64.exe", "IntelliJ" }, { "pycharm64.exe", "PyCharm" },
+        { "webstorm64.exe", "WebStorm" }, { "clion64.exe", "CLion" }, { "rider64.exe", "Rider" }, { "studio64.exe", "Android Studio" },
+        { "eclipse.exe", "Eclipse" }, { "sublime_text.exe", "Sublime Text" }, { "notepad++.exe", "Notepad++" } };
+    static readonly string[] Browsers = { "chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe" };
+    static HashSet<string> open = new HashSet<string>();
+
+    // Gemini has no Windows app, so an AI site counts while its tab is the one showing in a browser window
+    static void NoteApp(string file, string title)
+    {
+        string name;
+        if (Apps.TryGetValue(file, out name)) { open.Add(name); return; }
+        if (!Browsers.Contains(file)) return;
+        foreach (string site in new[] { "Google Gemini", "Gemini", "Claude", "ChatGPT", "Microsoft Copilot" })
+        {
+            // the tab's title, not just a page that mentions it: "Gemini - Google Chrome" or "A chat - Claude - ..."
+            if (title.StartsWith(site + " - ") || title == site || title.Contains(" - " + site + " - "))
+                open.Add(site.Replace("Google ", "").Replace("Microsoft ", ""));
+        }
+    }
+
     // "...\steamapps\common\Hades II\x.exe" is Hades II. Only letters, numbers, spaces and hyphens are kept,
     // so a folder's name can never be read as part of a command
     static string NameOf(string path, bool minecraft)
@@ -145,6 +170,7 @@ static class GameWatch
             bool minecraft;
             if (!QueryFullProcessImageName(handle, 0, path, ref size)) return null;
             string lower = path.ToString().ToLowerInvariant();
+            NoteApp(lower.Substring(lower.LastIndexOf('\\') + 1), title);
             Box box;
             if (Launchers.Contains(lower.Substring(lower.LastIndexOf('\\') + 1)) && !IsIconic(window) && GetWindowRect(window, out box)
                 && box.Right - box.Left >= 400 && box.Bottom - box.Top >= 300) launcher = true;
@@ -160,6 +186,7 @@ static class GameWatch
     {
         Game found = null;
         launcher = false;
+        open.Clear();
         EnumWindows((window, unused) =>
         {
             if (!IsWindowVisible(window)) return true;
@@ -226,6 +253,8 @@ static class GameWatch
                 var game = loaded ? Find() : null;
                 if (game != null)
                     Send(rainmeter, "!CommandMeasure MeasurePlay \"Playing(" + game.Started + "," + (game.Minecraft ? "true" : "false") + "," + Corner(game.Window) + ",'" + game.Name + "')\" \"" + args[1] + "\"");
+                if (loaded && open.Count > 0)
+                    Send(rainmeter, "!CommandMeasure MeasureDay \"Apps('" + string.Join("|", open.ToArray()) + "')\" \"" + args[1] + "\"");
                 if (loaded && launcher)
                     Send(rainmeter, "!CommandMeasure MeasureDay \"Launcher()\" \"" + args[1] + "\"");
                 Thread.Sleep(2000);

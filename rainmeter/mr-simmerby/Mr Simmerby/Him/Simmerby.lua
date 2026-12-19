@@ -162,7 +162,7 @@ local function setTouch(on)
         if f then f:close() end
     else
         os.remove(flagFile())
-        held, mx, fall, lidOpen, giggleUntil, grumpyUntil = nil, -1, nil, false, 0, 0
+        held, mx, fly, lidOpen, giggleUntil, grumpyUntil = nil, -1, nil, false, 0, 0
         spring.lidx.to, spring.lidy.to = 0, 0
         shout(nil)
     end
@@ -179,6 +179,70 @@ local function onHim(x, y)
     return math.abs(ax - MIDDLE) < 230 and ay > 60 and ay < GROUND
 end
 
+-- ---------- throwing ----------
+
+local GRAVITY, TOP_SPEED, RECENT = 2600, 3500, .12     -- pixels a second, and how far back a throw is measured
+
+-- How fast he comes off the floor, the ceiling or a side, given how fast he hit it (never negative)
+local function bounce(speed)
+    return math.min(speed * .5, 1100)       -- half as fast, like a heavy kettle, and never a rocket off a hard throw
+end
+
+-- Every monitor, so he can be carried or thrown from one to the next. walls is the far left and right of them all
+local function survey()
+    local function get(name, n) return tonumber((SKIN:ReplaceVariables('#' .. name .. '@' .. n .. '#'))) end
+    monitors = {}
+    for n = 1, 8 do      -- Rainmeter repeats monitor 1 for any that don't exist, which does no harm here
+        local x, y, w, h = get('SCREENAREAX', n), get('SCREENAREAY', n), get('SCREENAREAWIDTH', n), get('SCREENAREAHEIGHT', n)
+        if x and y and w and h then monitors[#monitors + 1] = { x = x, y = y, w = w, h = h } end
+    end
+    walls = { math.huge, -math.huge }
+    for _, m in ipairs(monitors) do walls = { math.min(walls[1], m.x), math.max(walls[2], m.x + m.w - W) } end
+end
+
+-- The floor and ceiling are those of the monitor his middle is over
+local function under(x, y)
+    local cx, cy, near = x + W / 2, y + H / 2, math.huge
+    for _, m in ipairs(monitors) do
+        local off = math.abs(cy - (m.y + m.h / 2))
+        if cx >= m.x and cx < m.x + m.w and off < near then near, floor, ceiling = off, m.y + m.h - H, m.y end
+    end
+end
+
+local function track(x, y)
+    local now = os.clock()
+    trail[#trail + 1] = { t = now, x = x, y = y }
+    while trail[1].t < now - RECENT do table.remove(trail, 1) end
+end
+
+-- How fast you were moving him as you let go. Nothing if you'd stopped first
+local function flick()
+    local first, latest = trail[1], trail[#trail]
+    if not latest or os.clock() - latest.t > .08 or latest.t - first.t < .02 then return 0, 0 end
+    local span = latest.t - first.t
+    local function cap(v) return math.max(-TOP_SPEED, math.min(TOP_SPEED, v)) end
+    return cap((latest.x - first.x) / span), cap((latest.y - first.y) / span)
+end
+
+-- One tick in the air, or sliding along the floor
+local function soar(now, dt)
+    local vx, vy = fly.vx, fly.vy + GRAVITY * dt
+    local x, y = fly.x + vx * dt, fly.y + vy * dt
+    if x < walls[1] then x, vx = walls[1], bounce(-vx) elseif x > walls[2] then x, vx = walls[2], -bounce(vx) end
+    under(x, y)
+    if y < ceiling and vy < 0 then y, vy = ceiling, bounce(-vy) end
+    if y >= floor then
+        if vy > 250 then spring.squash.speed = math.min(4, vy / 300) end
+        local up = bounce(vy)
+        y, vy = floor, up > 120 and -up or 0       -- tiny hops would jitter for ever
+        vx = vx * math.max(0, 1 - dt * 6)
+    end
+    fly.x, fly.y, fly.vx, fly.vy = x, y, vx, vy
+    SKIN:Bang('!Move', tostring(math.floor(x + .5)), tostring(math.floor(y + .5)))
+    lastTouch = now
+    if y >= floor and vy == 0 and math.abs(vx) < 30 then fly, grumpyUntil = nil, now + 1.8 end
+end
+
 -- shoo.exe calls this as the mouse moves over his window. -1, -1 means it has left
 function Mouse(x, y)
     if not touching then return end
@@ -190,8 +254,11 @@ function Mouse(x, y)
     local dx, dy = mx >= 0 and x - mx or 0, mx >= 0 and y - my or 0
     mx, my = x, y
     if held == 'him' then
-        local nx, ny = SKIN:GetX() + x - grabX, math.min(floor, SKIN:GetY() + y - grabY)
+        local nx, ny = SKIN:GetX() + x - grabX, SKIN:GetY() + y - grabY
+        under(nx, ny)
+        ny = math.min(floor, ny)
         SKIN:Bang('!Move', tostring(nx), tostring(ny))
+        track(nx, ny)
         moved = moved + math.abs(dx) + math.abs(dy) + math.abs(x - grabX) + math.abs(y - grabY)
         lastTouch = os.clock()
     elseif held == 'lid' then
@@ -212,7 +279,7 @@ function Press()
     if not touching or mx < 0 then return end
     local ax, ay = inArt(mx, my)
     local onLid = math.abs(ax - MIDDLE) < 150 and ay > 40 + lidNow and ay < (lidOpen and 420 or 250 + lidNow) and spring.up.at > .8      -- open, the rim shuts it too
-    held, grabX, grabY, moved, lastTouch, fall = onLid and 'lid' or 'him', mx, my, 0, os.clock(), nil
+    held, grabX, grabY, moved, lastTouch, fly, trail = onLid and 'lid' or 'him', mx, my, 0, os.clock(), nil, {}
 end
 
 function Release()
@@ -222,10 +289,14 @@ function Release()
     spring.lidx.to, spring.lidy.to = 0, 0
     if was == 'lid' then
         if moved < 6 then lidOpen = not lidOpen; spring.gap.speed = 5 end
-    elseif SKIN:GetY() < floor - 2 then
-        fall = 0
-    elseif moved < 6 then
-        giggleUntil = os.clock() + 1.2
+    else
+        local x, y = SKIN:GetX(), SKIN:GetY()
+        local vx, vy = flick()
+        if y < floor - 2 or math.abs(vx) + math.abs(vy) > 250 then
+            fly = { x = x, y = y, vx = vx, vy = vy }
+        elseif moved < 6 then
+            giggleUntil = os.clock() + 1.2
+        end
     end
 end
 
@@ -238,25 +309,17 @@ local function play(now, dt)
     end
     if not touching then return false end
     tickle = math.max(0, tickle - dt * 260)
-    if fall then      -- dropped: down he goes
-        fall = fall + 2600 * dt
-        local y = math.min(floor, SKIN:GetY() + fall * dt)
-        SKIN:Bang('!Move', tostring(SKIN:GetX()), tostring(math.floor(y + .5)))
-        if y >= floor then
-            spring.squash.speed = math.min(4, fall / 300)
-            fall, grumpyUntil, lastTouch = nil, now + 1.8, now
-        end
-    end
+    if fly then soar(now, dt) end
     if lidOpen and now - lastTouch > 15 then lidOpen = false end      -- or he'd never leave
-    local busy = held or fall or lidOpen or now - lastTouch < STAYS
+    local busy = held or fly or lidOpen or now - lastTouch < STAYS
     if not busy then shout(nil) return false end
     over.up, over.grass = 1, held == 'him' and 0 or 1
     if not lidOpen then over.head = 1 end
     if mx >= 0 then over.lookx, over.looky = math.max(-1, math.min(1, (mx - W / 2) / 70)), math.max(-1, math.min(1, (my - H * .55) / 70)) end
-    if held == 'him' or fall then
-        over.brow, over.mouth, over.sleepy, over.hands, over.tail, over.head = 1, fall and 1.1 or .8, 0, 1, 1, 1
+    if held == 'him' or fly then
+        over.brow, over.mouth, over.sleepy, over.hands, over.tail, over.head = 1, fly and 1.1 or .8, 0, 1, 1, 1
         over.lean = math.sin(now * 9) * 6
-        shout(fall and 'aaaah!' or 'put me down!')
+        shout(not fly and 'put me down!' or math.abs(fly.vx) > 300 and 'wheee!' or 'aaaah!')
     elseif held == 'lid' then
         over.brow, over.mouth, over.sleepy, over.hands = 1, .5, 0, 1
         shout('oi! my lid!')
@@ -314,7 +377,7 @@ function Begin(level, heat, caller, screen, side, note)
     Say(false)
     setTouch(false)
     os.remove(flagFile())
-    held, mx, my, tickle, lastTouch, giggleUntil, grumpyUntil, nextCheck, lidOpen, fall, lidNow, shouting = nil, -1, -1, 0, -99, 0, 0, os.clock() + 1, false, nil, 0, nil
+    held, mx, my, tickle, lastTouch, giggleUntil, grumpyUntil, nextCheck, lidOpen, fly, lidNow, shouting = nil, -1, -1, 0, -99, 0, 0, os.clock() + 1, false, nil, 0, nil
     bubble = 'Time for a little break?' .. (note and note ~= '' and '\n' .. note or '')
     dress()
     owner, gauge, toRight = caller, math.max(0, math.min(1, heat)), side == 'right'
@@ -328,6 +391,8 @@ function Begin(level, heat, caller, screen, side, note)
     SKIN:Bang('!ClickThrough', '1')      -- in case shoo.exe can't run
     local x = edge('SCREENAREAX') + (toRight and edge('SCREENAREAWIDTH') - W or 0)
     floor = edge('SCREENAREAY') + edge('SCREENAREAHEIGHT') - H
+    ceiling, trail = edge('SCREENAREAY'), {}
+    survey()
     SKIN:Bang('!Move', tostring(x), tostring(floor))
     SKIN:Bang('["' .. SKIN:MakePathAbsolute('shoo.exe') .. '" "' .. SKIN:MakePathAbsolute(SKIN:GetVariable('CURRENTFILE')) .. '" "' .. SKIN:GetVariable('CURRENTCONFIG') .. '" "' .. SKIN:GetVariable('Key') .. '" "' .. flagFile() .. '"]')
 end
@@ -442,7 +507,7 @@ local function draw(now, dt)
     local far = W / big * .5 + 290
     local from, to = walk.from * far, walk.to * far
     local along = from + (to - from) * way
-    local moving = from ~= to and way < 1 or held == 'him' or fall ~= nil
+    local moving = from ~= to and way < 1 or held == 'him' or fly ~= nil
     step = moving and step + dt * 9.5 or step * (1 - math.min(1, dt * 8))
     local stride = moving and 1 or 0
     local bob = math.abs(math.sin(step)) * 11 * stride

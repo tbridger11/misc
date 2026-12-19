@@ -19,7 +19,7 @@ Once you've been in a game for 2 hours, his kettle turns up in a bottom corner. 
 <p align="center"><img src="images/simmerby-visits.png" alt="His five visits, from two eyes under the lid to boiling over" width="780"></p>
 
 - **Send him away:** press **Ctrl+Alt+Shift+S**. He remembers, and is one step shyer next time.
-- **Play with him** while no game is open: wriggle the mouse on him to tickle him, click or drag his lid, or pick him up and drop him. Set `Touch=0` in `Him/Simmerby.ini` to stop this.
+- **Play with him** while no game is open: wriggle the mouse on him to tickle him, click or drag his lid, pick him up and drop him, or flick him to throw him. Set `Touch=0` in `Him/Simmerby.ini` to stop this.
 - During a game, clicks go straight through him, he never takes focus from your game, and he leaves if the game closes.
 - With two monitors he uses the one your game isn't on.
 - The gauge on his kettle shows how long you've been playing. After 11pm he wears a nightcap.

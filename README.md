@@ -36,6 +36,8 @@
 
 <p align="center"><sub>The blocky world, inventory and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork.</sub></p>
 
+<a href="rainmeter/blocky-overlays#mr-simmerby"><img align="right" src="rainmeter/blocky-overlays/images/simmerby-small.gif" alt="A copper kettle rises out of some grass, then a teal newt climbs out wearing the lid and waves" width="186"></a>
+
 <h3><a href="rainmeter/blocky-overlays">Blocky Overlays</a></h3>
 <p>I wanted to see how long I'd been playing and what I still needed for my iron farm without leaving the game.</p>
 <ul>
@@ -44,7 +46,8 @@
   <li>Farm lists that track what you've gathered, stacks included</li>
   <li>Snip a chest or written list from a YouTube tutorial and a <a href="chest-reader">machine learning classifier</a> fills in the list</li>
   <li>Spotify controls that show the current song</li>
-  <li><b>New:</b> a play time timer that appears when you open any game and shows how long it's been open</li>
+  <li>A play time timer that appears when you open any game and shows how long it's been open</li>
+  <li><b>New:</b> <a href="rainmeter/blocky-overlays#mr-simmerby">Mr Simmerby</a>, a newt in a kettle who drops in when you've played for 2 hours and gets bolder the longer you stay</li>
   <li>Can show and hide itself when Minecraft opens and closes</li>
   <li>A settings cog for the colour, background, lock and more</li>
   <li>An original pixel font</li>

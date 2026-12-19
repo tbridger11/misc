@@ -4,14 +4,12 @@ local GREEN = '110,230,90'
 local COLOURS = { GREEN, '80,225,210', '95,185,255', '200,145,255', '255,130,190', '235,235,235' }
 local STEPS = 10        -- how many steps the background goes from see-through to solid in
 local GAP = 2           -- pixels between overlays after "reset places"
-local FIRST = { 15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 480 }      -- minutes of play before Mr Simmerby first visits
 
 function Initialize()
     skins, folder = SKIN:GetVariable('SKINSPATH'), SKIN:GetVariable('SETTINGSPATH')
     overlays = {}
     for _, name in ipairs({ 'Timer', 'List', 'Music' }) do overlays[name] = place(name) end
-    watcher, playTime, visitor = place('Watcher'), place('PlayTime'), place('Visitor')
-    level = 0
+    watcher = place('Watcher')
     sureUntil, drawn = 0, nil
 end
 
@@ -56,7 +54,7 @@ local function readRainmeter()
     for _, o in pairs(overlays) do
         o.on, o.locked = (get(o).Active or '0') ~= '0', get(o).Draggable == '0'
     end
-    for _, o in ipairs({ watcher, playTime, visitor }) do o.on = (get(o).Active or '0') ~= '0' end
+    watcher.on = (get(watcher).Active or '0') ~= '0'
 end
 
 local function load()
@@ -67,9 +65,6 @@ local function load()
     sound = read(timer, 'Beep', '1') ~= '0'
     locked = SKIN:GetVariable('Locked') == '1'
     discord = read(watcher, 'HideForDiscord', '1') == '1'
-    visits = read(playTime, 'Visits', '0') == '1'
-    first = tonumber(read(playTime, 'FirstVisit')) or 120
-    screen = read(playTime, 'VisitorScreen', '')
     java = read(watcher, 'Game', ''):lower():match('^java') ~= nil
 end
 
@@ -144,50 +139,6 @@ local function onlyInGame(on)
     if overlays.Music.on then SKIN:Bang('!EnableMeasure', 'MeasureTick', overlays.Music.config) end
 end
 
--- Mr Simmerby's settings live with the play time timer, as that's what opens him
-local function setVisits(on)
-    save(playTime, 'Visits', on and '1' or '0')
-    if on and not playTime.on then SKIN:Bang('!ActivateConfig', playTime.config, playTime.file) end
-end
-
--- To the next time up or down, even if the one in the file isn't in the list
-function First(change)
-    load()
-    local best = first
-    for i = 1, #FIRST do
-        local n = FIRST[change > 0 and i or #FIRST + 1 - i]
-        if (n - first) * change > 0 then best = n break end
-    end
-    save(playTime, 'FirstVisit', tostring(best))
-    render()
-end
-
--- Away from the game, then each monitor in turn
-function Screen()
-    load()
-    local nextOne = (tonumber(screen) or 0) + 1
-    local function corner(n) return SKIN:ReplaceVariables('#SCREENAREAX@' .. n .. '#,#SCREENAREAY@' .. n .. '#') end
-    if nextOne > 1 and corner(nextOne) == corner(1) then nextOne = '' end      -- Rainmeter gives monitor 1 for any that don't exist
-    save(playTime, 'VisitorScreen', tostring(nextOne))
-    render()
-end
-
--- Shows him now. Each click is the next visit, from shy to bold
-function Preview()
-    load()
-    level = level % 5 + 1
-    local heat, side = string.format('%.2f', (level + 3) / 8), read(playTime, 'Side', 'left')
-    local on = screen ~= '' and screen or 'auto:'
-    if visitor.on then
-        SKIN:Bang('!CommandMeasure', 'MeasureSimmerby', string.format("Again(%d,%s,'%s','%s')", level, heat, on, side), visitor.config)
-    else
-        SKIN:Bang('!WriteKeyValue', 'Variables', 'Order', table.concat({ level, heat, os.time(), '', on, side }, '|'), visitor.path)
-        SKIN:Bang('!ActivateConfig', visitor.config, visitor.file)
-    end
-    say('visit ' .. level .. ' of 5')
-    render()
-end
-
 function Click(row)
     load()
     if overlays[row] then showOverlay(overlays[row])
@@ -195,7 +146,6 @@ function Click(row)
     elseif row == 'Lock' then lock(not locked)
     elseif row == 'Game' then onlyInGame(not watcher.on)
     elseif row == 'Discord' then setDiscord(not discord)
-    elseif row == 'Visitor' then setVisits(not (visits and playTime.on))
     elseif row == 'Java' then
         save(watcher, 'Game', java and 'Minecraft.Windows.exe' or 'javaw.exe')
         if watcher.on then SKIN:Bang('!Refresh', watcher.config) end
@@ -280,19 +230,15 @@ function say(text) note, noteUntil = text, os.time() + 2 end
 function render()
     load()
     local ticked = { Timer = overlays.Timer.on, List = overlays.List.on, Music = overlays.Music.on, Sound = sound, Lock = locked,
-        Game = watcher.on, Discord = discord, Java = java, Visitor = visits }
+        Game = watcher.on, Discord = discord, Java = java }
     for row, on in pairs(ticked) do
-        -- some only matter with "only in game" or the play time timer on
-        local unused = (row == 'Discord' or row == 'Java') and not watcher.on or row == 'Visitor' and not playTime.on
+        local unused = (row == 'Discord' or row == 'Java') and not watcher.on      -- these only matter with "only in game" on
         SKIN:Bang('!SetOption', 'Box' .. row, 'Shape2', 'Rectangle 3,3,6,6 | StrokeWidth 0 | Fill Color ' .. colour .. (on and (unused and ',110' or ',255') or ',0'))
         SKIN:Bang('!SetOption', 'Name' .. row, 'FontColor', unused and '255,255,255,110' or '255,255,255,225')
     end
     for i, c in ipairs(COLOURS) do
         SKIN:Bang('!SetOption', 'Colour' .. i, 'Shape', 'Rectangle 1,1,12,12 | Fill Color ' .. c .. ' | StrokeWidth 2 | Stroke Color 255,255,255,' .. (c == colour and 255 or 0))
     end
-    local h, m = math.floor(first / 60), math.floor(first % 60)
-    SKIN:Bang('!SetOption', 'FirstTime', 'Text', (h > 0 and h .. 'h' or '') .. ((m > 0 or h == 0) and m .. (h > 0 and '' or 'm') or ''))
-    SKIN:Bang('!SetOption', 'ScreenNow', 'Text', screen == '' and 'auto' or screen)
     SKIN:Bang('!SetOption', 'SolidBar', 'W', tostring(math.floor(44 * solid / 255 + 0.5)))
     SKIN:Bang('!SetOption', 'Title', 'Text', note or 'settings')
     local sure = os.time() < sureUntil

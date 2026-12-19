@@ -2,7 +2,7 @@
 
 > **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**
 
-A timer and stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style, plus a play time counter for any game, with a newt in a kettle who drops in if you play for a long time. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
+A timer and stopwatch, a farm shopping list and Spotify controls that sit on top of Minecraft in a blocky pixel style, plus a play time counter for any game. Made for [Rainmeter](https://www.rainmeter.net) on Windows.
 
 <p align="center"><img src="images/demo.gif" alt="Snipping a written materials list from an iron farm video, which fills in the farm list. The cog then changes the colour, and snipping an inventory ticks off what you've already got" width="720"></p>
 
@@ -43,9 +43,6 @@ Click the cog on any overlay to open the settings. Changes apply to all of them 
 | only in game | Shows the overlays only while Minecraft is open |
 | hide for discord | Fades them out while Discord's in-game overlay is showing something. Needs **only in game** |
 | java edition | Looks for Java Edition instead of Bedrock. Needs **only in game** |
-| mr simmerby | Turns [his visits](#mr-simmerby) on or off. **preview** shows him now, and each click shows the next visit |
-| first visit | How long you play before he turns up, from 15 minutes to 8 hours |
-| monitor | Where he shows. **auto** picks one the game isn't on |
 | reset places | Moves the overlays back to the top left |
 | defaults | Puts back the colour, background, alarm, lock and Discord settings |
 
@@ -94,25 +91,6 @@ A small timer that shows while any game is open and says how long it has been op
 - True full-screen games cover overlays. Use borderless, or put it on your second monitor.
 - If it disappears when a game starts, untick full-screen games in **Manage > Game mode**.
 
-## Mr Simmerby
-
-<p align="center"><img src="images/simmerby.gif" alt="A copper kettle rises out of some grass. A teal newt climbs out wearing the lid, gets bigger, boils over, loses the lid, gets it back and waves" width="310"></p>
-
-A newt who lives in a kettle. He works with the play time timer, so turn that on first. Once you've been in a game for 2 hours, his kettle turns up in the corner. He comes back every 30 minutes, a bit bolder each time, and leaves by himself after about 20 seconds.
-
-<p align="center"><img src="images/simmerby-visits.png" alt="His five visits, from two eyes under the lid to boiling over" width="780"></p>
-
-- **Send him away:** press **Ctrl+Alt+Shift+S**. He remembers, and is one step shyer next time.
-- **Turn him off:** untick **mr simmerby** in the settings.
-- **The gauge** on his kettle shows how long you've been playing, from blue to red.
-- **After 11pm** he wears a nightcap and yawns.
-- Clicks go straight through him, he never takes focus from your game, and he leaves if the game closes.
-- With two monitors he uses the one your game isn't on. He takes the left or right corner to match the timer.
-- `Every` in `Play Time/PlayTime.ini` changes the time between visits. `Key`, `Size` and `Nightcap` are in `Simmerby/Simmerby.ini`.
-- On a 12-thread PC he used about 0.02% of the CPU while waiting and 1% to 2.5% while on the screen.
-
-<sub>Original character and artwork, drawn in code for this project.</sub>
-
 ## Only show them with Minecraft
 
 This is optional and off to begin with. Click the cog on any overlay and tick **only in game**. The overlays then show when Minecraft opens and hide when it closes. Running timers keep counting while hidden.
@@ -131,8 +109,7 @@ The cog covers the main colour and background. To use your own colours, right-cl
 
 - `Blocky-Overlays.rmskin`: the installer
 - `Blocky Overlays/`: the source, as Rainmeter `.ini` files and Lua scripts
-- `.exe` files: five small helpers for things Rainmeter can't do by itself. `mediakey.exe` presses a media key, `nowplaying.exe` asks Windows for the current Spotify song, and `discordwatch.exe` checks whether Discord's overlay window is visible. It can't see your messages. `gamewatch.exe` checks which programs with a window are installed where games go, when they were started and which monitor the game is on. It asks Windows for the lowest level of access and never reads a game's memory. `shoo.exe` only runs while Mr Simmerby is on the screen. It listens for the one shortcut that sends him away, and makes sure clicks go through him. No overlay can promise how every anti-cheat will treat it. None of them go online. Their full source is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you.
-- `Blocky Overlays/Simmerby/Art/`: Mr Simmerby's parts, original to this project
+- `.exe` files: four small helpers for things Rainmeter can't do by itself. `mediakey.exe` presses a media key, `nowplaying.exe` asks Windows for the current Spotify song, and `discordwatch.exe` checks whether Discord's overlay window is visible. It can't see your messages. `gamewatch.exe` checks which programs with a window are installed where games go, and when they were started. It asks Windows for the lowest level of access and never reads a game's memory. No overlay can promise how every anti-cheat will treat it. None of them go online. Their full source is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you.
 - `Blocky Overlays/@Resources/Fonts/`: the original pixel fonts made for this project
 
 ## Licence

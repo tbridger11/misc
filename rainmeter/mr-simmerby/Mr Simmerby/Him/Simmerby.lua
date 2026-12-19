@@ -1,4 +1,4 @@
--- Moves Mr Simmerby, a newt who lives in a kettle. Visits.lua in the Play Time overlay opens this skin when a visit
+-- Moves Mr Simmerby, a newt who lives in a kettle. Visits.lua in the Watch skin opens this one when a visit
 -- is due and it closes itself afterwards, so it uses nothing in between.
 --
 -- He's a paper puppet: each picture in Art is one part, and every part gets its own matrix on every tick.
@@ -9,13 +9,13 @@ local MIDDLE, GROUND = 320, 745
 local FRESH = 15            -- seconds an order is good for. Anything older is left over from a restart
 
 local PARTS = { 'steam1', 'steam2', 'steam3', 'tail', 'legl', 'legr', 'back', 'still', 'gloom', 'glow', 'gills', 'head', 'pupils', 'lids',
-    'browl', 'browr', 'shut', 'mouth', 'arm', 'front', 'needle', 'handl', 'hands', 'lid', 'cap', 'grass' }
+    'browl', 'browr', 'shut', 'mouth', 'arm', 'front', 'scarf', 'needle', 'handl', 'hands', 'mug', 'lid', 'cap', 'hat', 'grass' }
 
 -- What each spring is: where it starts, how stiff it is and how much it wobbles (1 = not at all)
 local SPRINGS = {
     grass = { 0, 60, .5 }, up = { 0, 70, .55 }, head = { 0, 60, .6 }, gap = { 0, 160, .38 }, tilt = { 0, 110, .35 }, mouth = { 0, 170, .6 },
     sleepy = { 0, 150, .9 }, lookx = { 0, 130, .8 }, looky = { 0, 130, .8 }, brow = { 0, 140, .5 }, tail = { 0, 50, .5 }, wave = { 0, 90, .55 },
-    hands = { 0, 150, .5 }, size = { 1, 40, .6 }, lean = { 0, 60, .45 }, squash = { 0, 240, .25 }, boil = { 0, 30, 1 }, steam = { 0, 20, 1 },
+    hands = { 0, 150, .5 }, mug = { 0, 120, .5 }, size = { 1, 40, .6 }, lean = { 0, 60, .45 }, squash = { 0, 240, .25 }, boil = { 0, 30, 1 }, steam = { 0, 20, 1 },
 }
 
 -- ---------- the visits, from shy to bold: { seconds, what changes } ----------
@@ -46,8 +46,84 @@ local VISITS = {
       { 15.2, lookx = .8 }, { 16.2, lookx = 0, mouth = .5, wave = 1, tilt = 0 }, { 18.6, mouth = 0, wave = 0 }, { 19.2, hands = 0, tail = 0, steam = 0 }, { 19.5, head = 0 }, { 20, kick = 'plonk' },
       { 20.6, up = 0 }, { 21.3, grass = 0 }, { 22, stop = true } },
 }
-local SHOOED = { { 0, sleepy = 0, brow = 1, gap = .9, mouth = .5, wave = 0, hands = 0, lookx = 0, size = 1, lean = 0, boil = 0 }, { .35, head = 0, gap = 0, tilt = 0, mouth = 0, tail = 0, steam = 0 },
+-- 6: a break reminder, with a mug. It comes from the day's clock rather than from a game
+VISITS[6] = { { 0, grass = 1 }, { .4, up = 1 }, { 1.2, head = 1, steam = .5 }, { 1.8, hands = 1, mug = 1, tail = 1 }, { 2.4, say = true, mouth = .6, brow = 1 },
+    { 3.6, mouth = 0 }, { 6, lookx = -.8 }, { 7.5, lookx = 0, blink = true }, { 9, yawn = true }, { 11.5, mouth = .5, brow = .8 }, { 13, mouth = 0 }, { 16, say = false },
+    { 16.4, mug = 0, hands = 0, tail = 0, steam = 0 }, { 16.8, head = 0 }, { 17.3, kick = 'plonk' }, { 18, up = 0 }, { 18.7, grass = 0 }, { 19.6, stop = true } }
+
+local SHOOED = { { 0, say = false, mug = 0, sleepy = 0, brow = 1, gap = .9, mouth = .5, wave = 0, hands = 0, lookx = 0, size = 1, lean = 0, boil = 0 }, { .35, head = 0, gap = 0, tilt = 0, mouth = 0, tail = 0, steam = 0 },
     { .6, kick = 'plonk' }, { .75, up = 0 }, { 1.05, grass = 0 }, { 1.6, stop = true } }
+
+-- ---------- what he wears ----------
+
+-- Holidays that move each year, as { first day 'month-day', how many days }. Easter and Thanksgiving are worked out instead.
+-- Eid and Holi can fall a day either side of the forecast, so both days are listed. After 2030, add more years
+local MOVES = {
+    [2026] = { hanukkah = { '12-4', 9 } },
+    [2027] = { lunar = { '2-6', 3 }, eidfitr = { '3-9', 2 }, holi = { '3-22', 2 }, eidadha = { '5-16', 2 }, diwali = { '10-29', 2 }, hanukkah = { '12-24', 9 } },
+    [2028] = { lunar = { '1-26', 3 }, eidfitr = { '2-26', 2 }, holi = { '3-11', 2 }, eidadha = { '5-5', 2 }, diwali = { '10-17', 2 }, hanukkah = { '12-12', 9 } },
+    [2029] = { lunar = { '2-13', 3 }, eidfitr = { '2-14', 2 }, holi = { '3-1', 2 }, eidadha = { '4-24', 2 }, diwali = { '11-5', 2 }, hanukkah = { '12-1', 9 } },
+    [2030] = { lunar = { '2-3', 3 }, eidfitr = { '2-4', 2 }, holi = { '3-19', 2 }, eidadha = { '4-13', 2 }, diwali = { '10-26', 2 }, hanukkah = { '12-20', 9 } },
+}
+local OUTFITS = {}
+for name in ('christmas winter spring summer autumn halloween newyear lunar valentine stpatrick holi eid easter july4 diwali bonfire thanksgiving hanukkah'):gmatch('%S+') do OUTFITS[name] = true end
+
+local function dayNumber(year, month, day) return math.floor(os.time({ year = year, month = month, day = day, hour = 12 }) / 86400 + .5) end
+
+-- Easter Sunday's month and day, by the usual church calendar sum
+local function easter(year)
+    local a, b, c = year % 19, math.floor(year / 100), year % 100
+    local h = (19 * a + b - math.floor(b / 4) - math.floor((b - math.floor((b + 8) / 25) + 1) / 3) + 15) % 30
+    local l = (32 + 2 * (b % 4) + 2 * math.floor(c / 4) - h - c % 4) % 7
+    local n = h + l - 7 * math.floor((a + 11 * h + 22 * l) / 451) + 114
+    return math.floor(n / 31), n % 31 + 1
+end
+
+-- What he could wear on a date. Holidays come before the time of year, and if two fall together either can be picked
+function season(month, day, year)
+    local today, found = dayNumber(year, month, day), {}
+    local function on(name, from, to) if today >= from and today <= (to or from) then found[#found + 1] = name end end
+    local function fixed(name, m, d, m2, d2) on(name, dayNumber(year, m, d), m2 and dayNumber(year, m2, d2)) end
+    fixed('newyear', 1, 1)
+    fixed('newyear', 12, 31)
+    fixed('valentine', 2, 13, 2, 14)
+    fixed('stpatrick', 3, 17)
+    fixed('july4', 7, 3, 7, 4)
+    fixed('halloween', 10, 18, 10, 31)
+    fixed('bonfire', 11, 5)
+    fixed('christmas', 12, 1, 12, 26)
+    local sunday = dayNumber(year, easter(year))
+    on('easter', sunday - 2, sunday + 1)
+    local thursday = 1 + (5 - os.date('*t', os.time({ year = year, month = 11, day = 1, hour = 12 })).wday) % 7 + 21      -- the fourth
+    fixed('thanksgiving', 11, thursday, 11, thursday + 1)
+    for _, y in ipairs({ year - 1, year }) do      -- Hanukkah can run into January
+        for name, when in pairs(MOVES[y] or {}) do
+            local m, d = when[1]:match('(%d+)-(%d+)')
+            local from = dayNumber(y, tonumber(m), tonumber(d))
+            on((name:gsub('^eid%a+', 'eid')), from, from + when[2] - 1)
+        end
+    end
+    if #found == 0 then
+        found[1] = (month >= 3 and month <= 5) and 'spring' or (month >= 6 and month <= 8) and 'summer' or (month >= 9 and month <= 11) and 'autumn' or 'winter'
+    end
+    return found
+end
+
+-- Season= in Simmerby.ini picks one by hand. Empty goes by the date, and off means none
+function dress()
+    local chosen = SKIN:GetVariable('Season', '')
+    if chosen == '' then
+        local choices = season(tonumber(os.date('%m')), tonumber(os.date('%d')), tonumber(os.date('%Y')))
+        chosen = choices[math.random(#choices)]
+    end
+    outfit = OUTFITS[chosen] and chosen or nil
+    if outfit then SKIN:Bang('!SetOption', 'hat', 'ImageName', SKIN:GetVariable('CURRENTPATH') .. 'Art\\hat_' .. outfit .. '.png') end
+end
+
+function Say(on)
+    if on then SKIN:Bang('!SetOption', 'BubbleText', 'Text', bubble) end
+    SKIN:Bang(on and '!ShowMeterGroup' or '!HideMeterGroup', 'Bubble')
+end
 
 -- ---------- starting and stopping ----------
 
@@ -62,10 +138,10 @@ function Initialize()
     nextBlink, blinkAt, yawnAt, step = 3, -9, -9, 0
     math.randomseed(os.time())
     local order = SKIN:GetVariable('Order')
-    local level, heat, stamp, caller, screen, side = order:match('^(%d)|([%d.]+)|(%d+)|(.-)|([%w,:-]*)|(%a*)$')
+    local level, heat, stamp, caller, screen, side, note = order:match('^(%d)|([%d.]+)|(%d+)|(.-)|([%w,:-]*)|(%a*)|?([%w ]*)$')
     if level and math.abs(os.time() - tonumber(stamp)) <= FRESH then
         SKIN:Bang('!WriteKeyValue', 'Variables', 'Order', 'done ' .. order)      -- so a restart doesn't play it again
-        Begin(tonumber(level), tonumber(heat), caller, screen, side)
+        Begin(tonumber(level), tonumber(heat), caller, screen, side, note)
     else leftover = true end
 end
 
@@ -83,7 +159,10 @@ local function choose(screen)
 end
 
 -- heat is how far round the gauge the needle goes, from 0 to 1
-function Begin(level, heat, caller, screen, side)
+function Begin(level, heat, caller, screen, side, note)
+    Say(false)
+    bubble = 'Time for a little break?' .. (note and note ~= '' and '\n' .. note or '')
+    dress()
     owner, gauge, toRight = caller, math.max(0, math.min(1, heat)), side == 'right'
     visit, clock, at, dismissed = VISITS[math.max(1, math.min(#VISITS, level))], -.6, 1, false      -- gives shoo.exe time to start
     local hour = tonumber(os.date('%H'))
@@ -140,6 +219,7 @@ local function act(now)
         for key, value in pairs(cue) do
             if spring[key] then spring[key].to = value end
         end
+        if cue.say ~= nil then Say(cue.say) end
         if cue.kick then kick(cue.kick) end
         if cue.blink then blinkAt = now end
         if cue.yawn and late then yawnAt = now end
@@ -267,7 +347,10 @@ local function draw(now, dt)
     local rattle = v.boil * math.abs(math.sin(now * 23)) * 12
     local lid = join(body, pose(320, 238, v.tilt + shake * 5 + math.sin(now * 1.7) * 1.2 * clamp(v.head, 0, 1), 1, 1, v.lookx * 3 * v.head, math.min(202, down * .808) - v.gap * 70 - rattle))
     put('lid', lid)
-    put('cap', late and lid or nil)
+    put('hat', outfit and lid or nil)
+    put('cap', late and not outfit and lid or nil)
+    put('scarf', (outfit == 'winter' or outfit == 'christmas') and body or nil)
+    put('mug', v.mug > .05 and join(body, pose(476, 470, math.sin(now * 2.3) * 3, v.mug, v.mug)) or nil)
 
     -- puffs rise from behind him, growing and then shrinking away
     for i = 1, 3 do

@@ -78,7 +78,7 @@ static class Shoo
         uint modifiers, key;
         if (args.Length < 3) return;
         bool first;
-        using (new Mutex(true, "BlockyOverlaysShoo-" + args[0].ToLowerInvariant().Replace('\\', '-'), out first))
+        using (new Mutex(true, "MrSimmerbyShoo-" + args[0].ToLowerInvariant().Replace('\\', '-'), out first))
         {
             if (!first) return;
             IntPtr him = FindWindow("RainmeterMeterWindow", args[0]);

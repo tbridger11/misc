@@ -65,12 +65,8 @@ local function place()
     end
 end
 
--- "since" is when the game was opened, in seconds since 1970. x and y are the corner of the monitor it's on
-function Playing(since, isMinecraft, x, y)
-    if x and (x ~= gameX or y ~= gameY) then
-        gameX, gameY = x, y
-        SKIN:Bang('!SetVariable', 'GameScreen', x .. ',' .. y)      -- Visits.lua uses this
-    end
+-- "since" is when the game was opened, in seconds since 1970
+function Playing(since, isMinecraft)
     local new = not started
     started, heard, minecraft = since, os.time(), isMinecraft
     if new then

@@ -1,10 +1,10 @@
--- Decides when Mr Simmerby drops in. Reads how long the game has been open from the timer, once a second.
+-- Decides when Mr Simmerby drops in. Reads how long the game has been open from Watch.lua, once a second.
 -- He comes when FirstVisit is reached, then again after every Every minutes, a bit bolder each time.
 
 local BOLDEST = 5
 
 function Initialize()
-    file = SKIN:GetVariable('SETTINGSPATH') .. 'BlockyOverlays-visits.txt'
+    file = SKIN:GetVariable('SETTINGSPATH') .. 'MrSimmerby-visits.txt'
     game, visiting = nil, nil
 end
 

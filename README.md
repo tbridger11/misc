@@ -22,6 +22,7 @@
 | Quest | What it is | Built with | Status |
 | :-- | :-- | :-- | :-- |
 | **[Blocky Overlays](rainmeter/blocky-overlays)** | Timer and stopwatch, farm shopping list and Spotify controls that sit on top of Minecraft, plus a play time timer for any game | Rainmeter, Lua, C# | ✅ Complete |
+| **[Mr Simmerby](rainmeter/mr-simmerby)** | A desktop creature who visits during long game sessions, with break reminders and a weekly recap | Rainmeter, Lua, C# | ✅ Complete |
 | **[Overlay Hub](rainmeter/overlay-hub)** | Control panel for turning Rainmeter overlays on and off, with profiles | Rainmeter, Lua, PowerShell | ✅ Complete |
 | **[Chest Reader](chest-reader)** | Machine learning classifier that names every item in a Minecraft chest screenshot and fills in the farm list | Python, OpenCV | 🚧 In progress |
 | **Year in Orbit** | A 3D, mathematically-accurate solar system visualizer that scrubs through time like a timeline — doubles as a personal "year wrapped," pulling from GitHub, calendar and other sources, with a small local LLM writing day-by-day summaries (all running locally for privacy) | Three.js, local LLM | 💡 Idea |
@@ -36,8 +37,6 @@
 
 <p align="center"><sub>The blocky world, inventory and item pictures are custom-made for this demo, so it doesn't use any of Mojang's artwork.</sub></p>
 
-<a href="rainmeter/blocky-overlays#mr-simmerby"><img align="right" src="rainmeter/blocky-overlays/images/simmerby-small.gif" alt="A copper kettle rises out of some grass, then a teal newt climbs out wearing the lid and waves" width="186"></a>
-
 <h3><a href="rainmeter/blocky-overlays">Blocky Overlays</a></h3>
 <p>I wanted to see how long I'd been playing and what I still needed for my iron farm without leaving the game.</p>
 <ul>
@@ -46,13 +45,24 @@
   <li>Farm lists that track what you've gathered, stacks included</li>
   <li>Snip a chest or written list from a YouTube tutorial and a <a href="chest-reader">machine learning classifier</a> fills in the list</li>
   <li>Spotify controls that show the current song</li>
-  <li>A play time timer that appears when you open any game and shows how long it's been open</li>
-  <li><b>New:</b> <a href="rainmeter/blocky-overlays#mr-simmerby">Mr Simmerby</a>, a newt in a kettle who drops in when you've played for 2 hours and gets bolder the longer you stay</li>
+  <li><b>New:</b> a play time timer that appears when you open any game and shows how long it's been open</li>
   <li>Can show and hide itself when Minecraft opens and closes</li>
   <li>A settings cog for the colour, background, lock and more</li>
   <li>An original pixel font</li>
 </ul>
 <p><a href="rainmeter/blocky-overlays#install"><b>Install it</b></a> (Windows only)</p>
+
+<a href="rainmeter/mr-simmerby"><img align="right" src="rainmeter/mr-simmerby/images/simmerby-small.gif" alt="A copper kettle rises out of some grass, then a teal newt climbs out wearing the lid and waves" width="186"></a>
+
+<h3><a href="rainmeter/mr-simmerby">Mr Simmerby</a></h3>
+<p>A newt in a kettle who drops in when you've been playing for a while.</p>
+<ul>
+  <li>Gets bolder the longer you play, and never takes your clicks</li>
+  <li>Reminds you to take a break, and sums up your week on Sunday</li>
+  <li>Dresses for the season and holidays</li>
+</ul>
+<p><a href="rainmeter/mr-simmerby#install"><b>Install him</b></a> (Windows only)</p>
+<br clear="right">
 
 ## In the works
 

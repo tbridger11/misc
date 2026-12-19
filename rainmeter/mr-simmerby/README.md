@@ -19,7 +19,8 @@ Once you've been in a game for 2 hours, his kettle turns up in a bottom corner. 
 <p align="center"><img src="images/simmerby-visits.png" alt="His five visits, from two eyes under the lid to boiling over" width="780"></p>
 
 - **Send him away:** press **Ctrl+Alt+Shift+S**. He remembers, and is one step shyer next time.
-- Clicks go straight through him, he never takes focus from your game, and he leaves if the game closes.
+- **Play with him** while no game is open: wriggle the mouse on him to tickle him, click or drag his lid, or pick him up and drop him. Set `Touch=0` in `Him/Simmerby.ini` to stop this.
+- During a game, clicks go straight through him, he never takes focus from your game, and he leaves if the game closes.
 - With two monitors he uses the one your game isn't on.
 - The gauge on his kettle shows how long you've been playing. After 11pm he wears a nightcap.
 - He finds games from Steam, Epic, Xbox, Riot, GOG, EA and Ubisoft, games that Windows' Game Bar knows, and Minecraft. If he misses one, add its `.exe` name to `Games` in `Watch/Watch.ini`.
@@ -63,7 +64,7 @@ If two holidays fall together, he picks either one. The dates that move are list
 ## What it looks at, and what it keeps
 
 - `gamewatch.exe` checks which programs with a window are installed where games go, when they were started, which monitor the game is on, the game's folder name and whether a launcher window is open. It asks Windows for the lowest level of access and never reads a game's memory, your screen or your keys.
-- `shoo.exe` only runs while he's on the screen. It listens for the one shortcut that sends him away, and makes sure clicks go through him.
+- `shoo.exe` only runs while he's on the screen. It listens for the one shortcut that sends him away, and makes sure clicks go through him during games. While no game is open it also tells him where the mouse pointer is over him, so you can play with him. It never reads mouse buttons or keys.
 - Game names and times are saved only on your PC, in `MrSimmerby-days.txt` in Rainmeter's settings folder, for about two weeks.
 - Nothing goes online. The source of both helpers is in the `.cs` files next to them. They aren't signed, so Windows or your antivirus may warn you. No overlay can promise how every anti-cheat will treat it.
 - While he's waiting he used under 0.05% of the CPU on a 12-thread PC, and about 2 to 4% while on the screen.

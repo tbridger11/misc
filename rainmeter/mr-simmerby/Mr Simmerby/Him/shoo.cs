@@ -1,11 +1,13 @@
 // Source for shoo.exe. Runs only while Mr Simmerby is on the screen, and does two things:
 // - listens for the one shortcut that sends him away. It asks Windows for that shortcut alone, so it can't see
 //   anything else you type
-// - marks his own window so every click goes through it and it can't take focus. Rainmeter does this too, but only
-//   after the mouse has moved over him, which could lose a click
+// - marks his own window so it can't take focus, and so every click goes through it while a game is open. Rainmeter
+//   does this too, but only after the mouse has moved over him, which could lose a click
+// While no game is open and nothing is full screen, he can be played with: then it also tells him where the mouse
+// pointer is while it's over his window. It never reads the buttons or the keyboard, and keeps nothing
 // It doesn't look at games or go online.
 // It closes itself when he leaves or Rainmeter closes.
-// Use: shoo.exe <skin file> <skin config> "Ctrl+Alt+Shift+S"
+// Use: shoo.exe <skin file> <skin config> "Ctrl+Alt+Shift+S" <file that exists while he can be touched>
 // Build: csc /target:winexe /optimize shoo.cs
 using System;
 using System.Runtime.InteropServices;
@@ -18,6 +20,20 @@ static class Shoo
     [StructLayout(LayoutKind.Sequential)]
     struct Message { public IntPtr Window; public uint Id; public IntPtr W; public IntPtr L; public uint Time; public int X; public int Y; }
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct Box { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Spot { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Monitor { public int Size; public Box All, Work; public uint Flags; }
+
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out Spot spot);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Box box);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, System.Text.StringBuilder name, int size);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr window, uint otherwise);
+    [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr monitor, ref Monitor info);
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr window, int id);
     [DllImport("user32.dll")] static extern int GetMessage(out Message message, IntPtr window, uint first, uint last);
@@ -32,9 +48,23 @@ static class Shoo
 
     const int ExtendedStyle = -20, ClicksGoThrough = 0x20, NeverTakesFocus = 0x8000000;
 
-    static void LetClicksThrough(IntPtr skin)
+    // Whether something like a game or a film fills his monitor. The desktop itself doesn't count
+    static bool FullScreenInFront(IntPtr him)
     {
-        int style = GetWindowLong(skin, ExtendedStyle), wanted = style | ClicksGoThrough | NeverTakesFocus;
+        IntPtr front = GetForegroundWindow();
+        var name = new System.Text.StringBuilder(64);
+        GetClassName(front, name, 64);
+        if (front == IntPtr.Zero || name.ToString() == "Progman" || name.ToString() == "WorkerW") return false;
+        var info = new Monitor { Size = Marshal.SizeOf(typeof(Monitor)) };
+        Box box;
+        IntPtr monitor = MonitorFromWindow(him, 2);
+        if (MonitorFromWindow(front, 2) != monitor || !GetMonitorInfo(monitor, ref info) || !GetWindowRect(front, out box)) return false;
+        return box.Left <= info.All.Left && box.Top <= info.All.Top && box.Right >= info.All.Right && box.Bottom >= info.All.Bottom;
+    }
+
+    static void Mark(IntPtr skin, bool touchable)
+    {
+        int style = GetWindowLong(skin, ExtendedStyle), wanted = (touchable ? style & ~ClicksGoThrough : style | ClicksGoThrough) | NeverTakesFocus;
         if (style != wanted) SetWindowLong(skin, ExtendedStyle, wanted);
     }
 
@@ -77,6 +107,8 @@ static class Shoo
     {
         uint modifiers, key;
         if (args.Length < 3) return;
+        SetProcessDPIAware();
+        string flag = args.Length > 3 ? args[3] : null, told = null;
         bool first;
         using (new Mutex(true, "MrSimmerbyShoo-" + args[0].ToLowerInvariant().Replace('\\', '-'), out first))
         {
@@ -84,15 +116,27 @@ static class Shoo
             IntPtr him = FindWindow("RainmeterMeterWindow", args[0]);
             if (him == IntPtr.Zero) return;
             Send(him, "!ClickThrough 0 \"" + args[1] + "\"");    // or Rainmeter keeps taking the mark off again. Simmerby.lua turns this on next time
-            LetClicksThrough(him);
+            Mark(him, false);
             bool listening = Read(args[2], out modifiers, out key) && RegisterHotKey(IntPtr.Zero, 1, modifiers, key);
-            SetTimer(IntPtr.Zero, IntPtr.Zero, 100, IntPtr.Zero);
+            SetTimer(IntPtr.Zero, IntPtr.Zero, 30, IntPtr.Zero);
             Message message;
             while (GetMessage(out message, IntPtr.Zero, 0, 0) > 0)
             {
                 IntPtr skin = FindWindow("RainmeterMeterWindow", args[0]);
                 if (skin == IntPtr.Zero) break;
-                LetClicksThrough(skin);
+                bool touchable = flag != null && System.IO.File.Exists(flag) && !FullScreenInFront(skin);
+                Mark(skin, touchable);
+                Spot spot;
+                Box box;
+                string now = "-1,-1";
+                if (touchable && GetCursorPos(out spot) && GetWindowRect(skin, out box)
+                    && spot.X >= box.Left && spot.X < box.Right && spot.Y >= box.Top && spot.Y < box.Bottom)
+                    now = (spot.X - box.Left) + "," + (spot.Y - box.Top);
+                if (now != told && (now != "-1,-1" || told != null))
+                {
+                    told = now;
+                    Send(skin, "!CommandMeasure MeasureSimmerby \"Mouse(" + now + ")\" \"" + args[1] + "\"");
+                }
                 if (message.Id == 0x312) Send(skin, "!CommandMeasure MeasureSimmerby \"Shoo()\" \"" + args[1] + "\"");
             }
             if (listening) UnregisterHotKey(IntPtr.Zero, 1);

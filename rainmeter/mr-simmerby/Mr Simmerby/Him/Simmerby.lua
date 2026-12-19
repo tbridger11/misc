@@ -15,7 +15,7 @@ local PARTS = { 'steam1', 'steam2', 'steam3', 'tail', 'legl', 'legr', 'back', 's
 local SPRINGS = {
     grass = { 0, 60, .5 }, up = { 0, 70, .55 }, head = { 0, 60, .6 }, gap = { 0, 160, .38 }, tilt = { 0, 110, .35 }, mouth = { 0, 170, .6 },
     sleepy = { 0, 150, .9 }, lookx = { 0, 130, .8 }, looky = { 0, 130, .8 }, brow = { 0, 140, .5 }, tail = { 0, 50, .5 }, wave = { 0, 90, .55 },
-    hands = { 0, 150, .5 }, mug = { 0, 120, .5 }, size = { 1, 40, .6 }, lean = { 0, 60, .45 }, squash = { 0, 240, .25 }, boil = { 0, 30, 1 }, steam = { 0, 20, 1 },
+    hands = { 0, 150, .5 }, mug = { 0, 120, .5 }, size = { 1, 40, .6 }, lidx = { 0, 130, .4 }, lidy = { 0, 130, .4 }, lean = { 0, 60, .45 }, squash = { 0, 240, .25 }, boil = { 0, 30, 1 }, steam = { 0, 20, 1 },
 }
 
 -- ---------- the visits, from shy to bold: { seconds, what changes } ----------
@@ -125,6 +125,157 @@ function Say(on)
     SKIN:Bang(on and '!ShowMeterGroup' or '!HideMeterGroup', 'Bubble')
 end
 
+-- ---------- being played with, only while no game is open ----------
+
+local TICKLE = 240      -- how much wriggling of the mouse it takes
+local STAYS = 6         -- seconds he stays after you stop
+
+local function gameFile() return SKIN:GetVariable('SETTINGSPATH') .. 'MrSimmerby-game.txt' end
+local function flagFile() return SKIN:GetVariable('SETTINGSPATH') .. 'MrSimmerby-touch.txt' end
+
+local function canTouch()
+    if SKIN:GetVariable('Touch', '1') ~= '1' then return false end
+    local f = io.open(gameFile(), 'r')
+    if not f then return false end      -- no Watch, so no way to know: stay click-through
+    local stamp, open = (f:read('*l') or ''):match('^(%d+)\t(%d)$')
+    f:close()
+    return open == '0' and math.abs(os.time() - tonumber(stamp)) <= 5
+end
+
+local function shout(text)
+    if text == shouting then return end
+    shouting = text
+    if text then
+        SKIN:Bang('!SetOption', 'BubbleText', 'Text', text)
+        SKIN:Bang('!ShowMeterGroup', 'Bubble')
+        SKIN:Bang('!UpdateMeter', 'BubbleText')
+    else
+        SKIN:Bang('!HideMeterGroup', 'Bubble')
+    end
+end
+
+local function setTouch(on)
+    if on == touching then return end
+    touching = on
+    if on then
+        local f = io.open(flagFile(), 'w')
+        if f then f:close() end
+    else
+        os.remove(flagFile())
+        held, mx, fall, lidOpen, giggleUntil, grumpyUntil = nil, -1, nil, false, 0, 0
+        spring.lidx.to, spring.lidy.to = 0, 0
+        shout(nil)
+    end
+end
+
+-- The mouse in the same units as the pictures
+local function inArt(x, y)
+    local scale = big * spring.size.at
+    return (x - W / 2) / scale + MIDDLE, (y - H) / scale + GROUND
+end
+
+local function onHim(x, y)
+    local ax, ay = inArt(x, y)
+    return math.abs(ax - MIDDLE) < 230 and ay > 60 and ay < GROUND
+end
+
+-- shoo.exe calls this as the mouse moves over his window. -1, -1 means it has left
+function Mouse(x, y)
+    if not touching then return end
+    if x < 0 then
+        if held then Release() end
+        mx = -1
+        return
+    end
+    local dx, dy = mx >= 0 and x - mx or 0, mx >= 0 and y - my or 0
+    mx, my = x, y
+    if held == 'him' then
+        local nx, ny = SKIN:GetX() + x - grabX, math.min(floor, SKIN:GetY() + y - grabY)
+        SKIN:Bang('!Move', tostring(nx), tostring(ny))
+        moved = moved + math.abs(dx) + math.abs(dy) + math.abs(x - grabX) + math.abs(y - grabY)
+        lastTouch = os.clock()
+    elseif held == 'lid' then
+        local scale = big * spring.size.at
+        local lx, ly = (x - grabX) / scale, (y - grabY) / scale
+        moved = math.max(moved, math.abs(x - grabX) + math.abs(y - grabY))
+        spring.lidx.at, spring.lidx.to = lx, lx
+        spring.lidy.at, spring.lidy.to = ly, ly
+        lastTouch = os.clock()
+    elseif onHim(x, y) then
+        tickle = tickle + math.abs(dx) + math.abs(dy)
+        lastTouch = os.clock()
+        if tickle > TICKLE then giggleUntil, tickle = os.clock() + 1.6, 0 end
+    end
+end
+
+function Press()
+    if not touching or mx < 0 then return end
+    local ax, ay = inArt(mx, my)
+    local onLid = math.abs(ax - MIDDLE) < 150 and ay > 40 + lidNow and ay < (lidOpen and 420 or 250 + lidNow) and spring.up.at > .8      -- open, the rim shuts it too
+    held, grabX, grabY, moved, lastTouch, fall = onLid and 'lid' or 'him', mx, my, 0, os.clock(), nil
+end
+
+function Release()
+    local was = held
+    if not was then return end
+    held, lastTouch = nil, os.clock()
+    spring.lidx.to, spring.lidy.to = 0, 0
+    if was == 'lid' then
+        if moved < 6 then lidOpen = not lidOpen; spring.gap.speed = 5 end
+    elseif SKIN:GetY() < floor - 2 then
+        fall = 0
+    elseif moved < 6 then
+        giggleUntil = os.clock() + 1.2
+    end
+end
+
+-- What his face and body do about it. Returns true while the visit should wait for you
+local function play(now, dt)
+    over = {}
+    if now >= nextCheck then
+        nextCheck = now + .5
+        setTouch(visit ~= SHOOED and canTouch())
+    end
+    if not touching then return false end
+    tickle = math.max(0, tickle - dt * 260)
+    if fall then      -- dropped: down he goes
+        fall = fall + 2600 * dt
+        local y = math.min(floor, SKIN:GetY() + fall * dt)
+        SKIN:Bang('!Move', tostring(SKIN:GetX()), tostring(math.floor(y + .5)))
+        if y >= floor then
+            spring.squash.speed = math.min(4, fall / 300)
+            fall, grumpyUntil, lastTouch = nil, now + 1.8, now
+        end
+    end
+    if lidOpen and now - lastTouch > 15 then lidOpen = false end      -- or he'd never leave
+    local busy = held or fall or lidOpen or now - lastTouch < STAYS
+    if not busy then shout(nil) return false end
+    over.up, over.grass = 1, held == 'him' and 0 or 1
+    if not lidOpen then over.head = 1 end
+    if mx >= 0 then over.lookx, over.looky = math.max(-1, math.min(1, (mx - W / 2) / 70)), math.max(-1, math.min(1, (my - H * .55) / 70)) end
+    if held == 'him' or fall then
+        over.brow, over.mouth, over.sleepy, over.hands, over.tail, over.head = 1, fall and 1.1 or .8, 0, 1, 1, 1
+        over.lean = math.sin(now * 9) * 6
+        shout(fall and 'aaaah!' or 'put me down!')
+    elseif held == 'lid' then
+        over.brow, over.mouth, over.sleepy, over.hands = 1, .5, 0, 1
+        shout('oi! my lid!')
+    elseif now < giggleUntil then
+        over.sleepy, over.mouth, over.brow, over.hands, over.tail = .7, .9, .8, 1, 1
+        over.lean = math.sin(now * 24) * 5
+        shout('hee hee hee!')
+    elseif now < grumpyUntil then
+        over.brow, over.sleepy, over.mouth = -1, .45, 0
+        shout('hmph.')
+    elseif lidOpen then
+        over.gap, over.tilt = 2.6, -22
+        shout(nil)
+    else
+        shout(nil)
+    end
+    return true
+end
+
 -- ---------- starting and stopping ----------
 
 function Initialize()
@@ -133,7 +284,7 @@ function Initialize()
     for _, part in ipairs(PARTS) do shown[part] = true end
     local size = (tonumber(SKIN:GetVariable('Size')) or 100) / 100
     W, H, big = 310 * size, 290 * size, BASE * size
-    visit, last = nil, os.clock()
+    visit, last, over, touching = nil, os.clock(), {}, false
     walk = { from = 0, to = 0, start = 0, time = 1 }
     nextBlink, blinkAt, yawnAt, step = 3, -9, -9, 0
     math.randomseed(os.time())
@@ -161,6 +312,9 @@ end
 -- heat is how far round the gauge the needle goes, from 0 to 1
 function Begin(level, heat, caller, screen, side, note)
     Say(false)
+    setTouch(false)
+    os.remove(flagFile())
+    held, mx, my, tickle, lastTouch, giggleUntil, grumpyUntil, nextCheck, lidOpen, fall, lidNow, shouting = nil, -1, -1, 0, -99, 0, 0, os.clock() + 1, false, nil, 0, nil
     bubble = 'Time for a little break?' .. (note and note ~= '' and '\n' .. note or '')
     dress()
     owner, gauge, toRight = caller, math.max(0, math.min(1, heat)), side == 'right'
@@ -173,8 +327,9 @@ function Begin(level, heat, caller, screen, side, note)
     end
     SKIN:Bang('!ClickThrough', '1')      -- in case shoo.exe can't run
     local x = edge('SCREENAREAX') + (toRight and edge('SCREENAREAWIDTH') - W or 0)
-    SKIN:Bang('!Move', tostring(x), tostring(edge('SCREENAREAY') + edge('SCREENAREAHEIGHT') - H))
-    SKIN:Bang('["' .. SKIN:MakePathAbsolute('shoo.exe') .. '" "' .. SKIN:MakePathAbsolute(SKIN:GetVariable('CURRENTFILE')) .. '" "' .. SKIN:GetVariable('CURRENTCONFIG') .. '" "' .. SKIN:GetVariable('Key') .. '"]')
+    floor = edge('SCREENAREAY') + edge('SCREENAREAHEIGHT') - H
+    SKIN:Bang('!Move', tostring(x), tostring(floor))
+    SKIN:Bang('["' .. SKIN:MakePathAbsolute('shoo.exe') .. '" "' .. SKIN:MakePathAbsolute(SKIN:GetVariable('CURRENTFILE')) .. '" "' .. SKIN:GetVariable('CURRENTCONFIG') .. '" "' .. SKIN:GetVariable('Key') .. '" "' .. flagFile() .. '"]')
 end
 
 -- Another preview while he's still here
@@ -189,6 +344,8 @@ end
 
 local function hurry(shooed)
     if not visit or visit == SHOOED then return end
+    setTouch(false)
+    over = {}
     visit, clock, at, dismissed = SHOOED, 0, 1, shooed
     for _, name in ipairs({ 'head', 'up', 'grass' }) do
         spring[name].stiff, spring[name].damp = 190, 22
@@ -198,6 +355,7 @@ function Shoo() hurry(true) end        -- the keyboard shortcut
 function Leave() hurry(false) end      -- the game closed, or he was turned off
 
 local function stop()
+    setTouch(false)
     visit = nil
     if owner and owner ~= '' then SKIN:Bang('!CommandMeasure', 'MeasureVisits', 'Gone(' .. tostring(dismissed) .. ')', owner) end
     SKIN:Bang('!DeactivateConfig')
@@ -232,9 +390,9 @@ local function act(now)
     end
 end
 
-local function swing(s, dt)
+local function swing(s, dt, want)
     for _ = 1, 2 do
-        s.speed = s.speed + ((s.to - s.at) * s.stiff - s.speed * s.damp) * dt / 2
+        s.speed = s.speed + (((want or s.to) - s.at) * s.stiff - s.speed * s.damp) * dt / 2
         s.at = s.at + s.speed * dt / 2
     end
     return s.at
@@ -272,7 +430,7 @@ local function clamp(v, low, high) return math.max(low, math.min(high, v)) end
 
 local function draw(now, dt)
     local v = {}
-    for name, s in pairs(spring) do v[name] = swing(s, dt) end
+    for name, s in pairs(spring) do v[name] = swing(s, dt, over[name]) end
     if v.gap < 0 and spring.gap.to == 0 then      -- the lid bounces on the rim
         spring.gap.at, spring.gap.speed, v.gap = 0, math.abs(spring.gap.speed) * .35, 0
     end
@@ -284,7 +442,7 @@ local function draw(now, dt)
     local far = W / big * .5 + 290
     local from, to = walk.from * far, walk.to * far
     local along = from + (to - from) * way
-    local moving = from ~= to and way < 1
+    local moving = from ~= to and way < 1 or held == 'him' or fall ~= nil
     step = moving and step + dt * 9.5 or step * (1 - math.min(1, dt * 8))
     local stride = moving and 1 or 0
     local bob = math.abs(math.sin(step)) * 11 * stride
@@ -345,7 +503,8 @@ local function draw(now, dt)
 
     -- the lid sits on the rim, or on his head like a hat
     local rattle = v.boil * math.abs(math.sin(now * 23)) * 12
-    local lid = join(body, pose(320, 238, v.tilt + shake * 5 + math.sin(now * 1.7) * 1.2 * clamp(v.head, 0, 1), 1, 1, v.lookx * 3 * v.head, math.min(202, down * .808) - v.gap * 70 - rattle))
+    lidNow = math.min(202, down * .808) - v.gap * 70 - rattle + v.lidy
+    local lid = join(body, pose(320, 238, v.tilt + v.lidx * .08 + shake * 5 + math.sin(now * 1.7) * 1.2 * clamp(v.head, 0, 1), 1, 1, v.lookx * 3 * v.head + v.lidx, lidNow))
     put('lid', lid)
     put('hat', outfit and lid or nil)
     put('cap', late and not outfit and lid or nil)
@@ -373,7 +532,7 @@ function Update()
         SKIN:Bang('!DeactivateConfig')
     end
     if not visit then return 0 end
-    clock = clock + dt
+    if not play(now, dt) then clock = clock + dt end
     if act(now) then stop() return 0 end
     draw(now, dt)
     return clock
